@@ -1,4 +1,4 @@
-% !TeX program = xelatex
+﻿% !TeX program = xelatex
 \documentclass[11pt,a4paper]{ctexart}
 
 \usepackage{amsmath,amssymb,amsthm,mathtools}
@@ -32,8 +32,8 @@
 \newcommand{\abs}[1]{\left\lvert #1\right\rvert}
 \newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
 
-\title{\bfseries 三维 Euler 与 Navier--Stokes 有限时间爆破的形式化\\[2pt]
-\large 一次关于信任链的审计}
+\title{\bfseries 三维 Navier--Stokes 有限时间爆破：从形式化审计到定量读数\\[2pt]
+\large 附 Euler 与 Navier--Stokes 形式化的信任链审计}
 \author{《人工智能与数学》期末大作业}
 \date{2026 年 12 月 16 日}
 
@@ -394,7 +394,7 @@ c\tau^{-1/4}\le\|\nabla u(t)\|_{L^2}\le C\tau^{-1/4},\qquad
 \|\nabla e(t)\|_{L^2}\le C\tau^{\kappa-1/4}.
 \end{equation}
 
-\subsection{三条局部估计}
+\subsection{四条局部估计}
 
 \begin{proposition}[局部范数下界]\label{prop:lp}
 对 $p\in(3,6]$ 存在 $c_p>0$ 与 $\tau_0\in(0,1)$，使对 $0<\tau\le\tau_0$，
@@ -451,11 +451,32 @@ $\hat u(t,\xi)=\tau\hat W(s,\xi\sqrt\tau)$；由 (1.3) 的逐阶导数衰减，$
 在命题~\ref{prop:lp} 的推导中，$p=3$ 时主项为 $\|W(s,\cdot)\|_{L^3(B_2)}$，与 $\tau$ 无关；误差项为 $c\tau^{\kappa}$，故得不到速率。这正对应 $L^3$ 的缩放不变性：Escauriaza--Seregin--Šverák 的 $L^\infty_tL^3_x$ 判据只给出「$\|u\|_{L^3}$ 必发散」，而速率须靠新的估计。
 \end{remark}
 
+\begin{proposition}[拟涡能测度收敛]\label{prop:measure}
+对任意 $\phi\in C_c^\infty(\R^3)$，沿 $t\uparrow1$，
+\[
+\int\tau^{1/2}\abs{\nabla u(t,\sqrt\tau y)}^2\phi(y)\,dy\to\int\abs{\nabla W(s,y)}^2\phi(y)\,dy,
+\qquad
+\int\abs{u(t,\sqrt\tau y)}^2\phi(y)\,dy\to0 .
+\]
+\end{proposition}
+\begin{proof}
+换元 $x=\sqrt\tau y$。能量项由命题~\ref{prop:conc}(i) 控制：$\int_{\abs{x}\le R\sqrt\tau}\abs{u}^2\lesssim\tau^{1/2}$。拟涡能写 $\nabla u=\nabla u^*+\nabla e$：主项
+$\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,dy$（因 $\nabla u^*=\tau^{-1}\nabla W(x/\sqrt\tau)$）；交叉项
+\begin{align*}
+\Bigl|\int\tau^{1/2}\nabla u^*\cdot\nabla e\,\phi\Bigr|
+&\lesssim\tau^{1/2}\|\phi\|_\infty\|\nabla u^*\|_2\|\nabla e\|_2\\
+&\lesssim\tau^{1/2}\tau^{-1/4}\tau^{\kappa-1/4}=\tau^{\kappa}\to0,
+\end{align*}
+误差平方项 $\le\tau^{1/2}\abs{\phi}_\infty\|\nabla e\|_2^2\le\tau^{2\kappa}\to0$。
+\end{proof}
+
+\noindent 命题~\ref{prop:measure} 给出「集中」的最强形式：缩放后的拟涡能测度弱收敛到 $\abs{\nabla W}^2dy$，奇点附近的拟涡能分布形状完全由剖面决定。
+
 \begin{proposition}[有限余维稳定]\label{prop:codim}
 存在有限维 $E\subset C^\infty_{c,\mathrm{div}}$ 与 $\varepsilon_0>0$，使每个 $\|w_0-W(0,\cdot)\|_{\dot H^1}\le\varepsilon_0$ 的无散 $w_0$ 都能写成 $w_0+\gamma$（$\gamma\in E$）并成为满足 \eqref{eq:quant} 的解的初值。故时间 $1$ 爆破的光滑紧支撑初值集 $\mathcal B$ 包含 $B_{\varepsilon_0}(W(0,\cdot))+E$。
 \end{proposition}
 
-上述三条不等式的推导只用缩放、Sobolev/Hölder 与三角不等式，可称为\textbf{剖面比较原理}：把「$\dot H^1$ 收敛到自相似场」提升为局部 $L^p$、局部能量与局部拟涡能的定量读数。使误差可忽略的条件是命题~\ref{prop:lp} 中的 $\kappa+\frac12-\frac3p<0$，这要求 $p>3$。命题~\ref{prop:spec} 的谱截断则只用光滑性，不用方程。
+上述几条不等式的推导只用缩放、Sobolev/Hölder 与三角不等式，可称为\textbf{剖面比较原理}：把「$\dot H^1$ 收敛到自相似场」提升为局部 $L^p$、局部能量与局部拟涡能的定量读数。使误差可忽略的条件是命题~\ref{prop:lp} 中的 $\kappa+\frac12-\frac3p<0$，这要求 $p>3$。命题~\ref{prop:spec} 的谱截断则只用光滑性，不用方程。
 
 \subsection{新的问题}
 
@@ -481,7 +502,7 @@ $\hat u(t,\xi)=\tau\hat W(s,\xi\sqrt\tau)$；由 (1.3) 的逐阶导数衰减，$
 \item NS 一侧没有数学缺口：压力梯度的衰减界由 Euler 变量下的内部估计推出（\S\ref{sec:gradq}），形式化的假设与论文 (1.3) 等价。
 \item NS 一侧有\textbf{一个不可消除的 $N$ 级}：证书数据未发布。在它升为 $C$ 级之前，"NS 被否定解决"的准确形式必须带上"在存在满足附录 B 条件的数据这一前提下"。
 \item 形式化的最大意外红利是\textbf{可读性}：它把论文中五处"存在某个绝对常数"具体化为可核对的数，并证明了两处同名常数是同一个。
-\item 由定理的定量结论推出三条局部估计（命题~\ref{prop:lp}--\ref{prop:spec}）：奇点附近能量以 $\tau^{1/2}$ 趋于零、拟涡能以 $\tau^{-1/2}$ 发散、谱在 $\abs{\xi}\sim\tau^{-1/2}$ 处截断；并由此列出九个新问题。
+\item 由定理的定量结论推出四条局部估计（命题~\ref{prop:lp}--\ref{prop:measure}）：奇点附近能量以 $\tau^{1/2}$ 趋于零、拟涡能以 $\tau^{-1/2}$ 发散、谱在 $\abs{\xi}\sim\tau^{-1/2}$ 处截断；并由此列出九个新问题。
 \end{enumerate}
 
 \subsection*{后续方向}

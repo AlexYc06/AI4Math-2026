@@ -1,4 +1,4 @@
-% !TeX program = xelatex
+﻿% !TeX program = xelatex
 \documentclass[aspectratio=169,11pt,fontset=windows]{ctexbeamer}
 
 \usetheme{Madrid}
@@ -12,8 +12,10 @@
 \newcommand{\abs}[1]{\left\lvert #1\right\rvert}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
 \newcommand{\curl}{\operatorname{curl}}
+\newcommand{\R}{\mathbb{R}}
 
-\title[形式化审计]{三维 Euler 与 Navier--Stokes 有限时间爆破的形式化审计}
+\title[爆破的定量读数]{三维 Navier--Stokes 有限时间爆破：\\
+三条定量读数与九个新问题}
 \author{《人工智能与数学》期末报告}
 \institute{}
 \date{2026 年 12 月}
@@ -26,281 +28,219 @@
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{两项结果}
+\begin{frame}{起点：两个爆破定理}
   \small
-  \begin{block}{Euler 方程（2026 年 11 月，56 页）}
+  \begin{block}{Euler（2026 年 11 月，56 页）}
     \footnotesize
-    三维无外力 Euler 方程存在光滑周期初值，使解在有限时间失去正则性。速度保持有界，原点处涡量发散，远离原点时解光滑。
+    三维无外力 Euler 方程存在光滑周期初值，使解在有限时间失去正则性；速度有界，原点处涡量发散。
   \end{block}
-  \begin{block}{Navier--Stokes 方程（2026 年 11 月，79 页）}
+  \begin{block}{Navier--Stokes（2026 年 11 月，79 页）}
     \footnotesize
-    存在光滑初值导致有限时间爆破，速率为 $(T-t)^{-1/4}$。否定 Fefferman 表述中的 (A)(B)，证明 (C)(D)。
+    三维无外力 Navier--Stokes 方程存在光滑初值导致有限时间爆破，速率为 $(T-t)^{-1/4}$；否定 Fefferman 表述中的 (A)(B)。
   \end{block}
 
   \vspace{2mm}
   \footnotesize
-  两份论文各附一份 Lean 4 形式化。Lean 把命题写成程序，由内核逐条检查。
-
-  \vspace{2mm}
-  \centering
-  \textbf{要核查的问题：这两份形式化覆盖了什么，没有覆盖什么。}
+  两份证明的关键对象都是一对自相似剖面 $(W,q)$。本报告从它们出发，推出论文没有写出的定量结论，并列出由此产生的九个新问题。
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{为什么要核查}
+\begin{frame}{自相似剖面}
   \small
-  \begin{block}{Euler 形式化说明}
-    \footnotesize
-    「Both are checked by the Lean kernel relative to the statements encoded; \textbf{neither is human-reviewed}.」
-  \end{block}
-  \begin{block}{Navier--Stokes 形式化说明}
-    \footnotesize
-    「The patched package \textbf{was not rebuilt} when this repository was assembled.」
+  设 $(W,q)$ 是周期 $S$、等距 $R$ 的剖面：$W\not\equiv0$，光滑，满足
+  \[
+    \partial_sW+\tfrac12W+\tfrac12(y\cdot\nabla)W-\Delta W+(W\cdot\nabla)W+\nabla q=0,\qquad \operatorname{div}W=0,
+  \]
+  \[
+    W(s+S,y)=R\,W(s,R^{-1}y),
+  \]
+  及衰减 (1.3)：
+  \[
+    \abs{W}\le C_W(1+\abs{y})^{-1},\quad \abs{\nabla W}\le C(1+\abs{y})^{-2},\quad
+    \abs{\nabla^2W}\le C(1+\abs{y})^{-3}.
+  \]
+  由它造自相似场 $u^*_T(t,x)=\tau^{-1/2}W\bigl(\log\tfrac{T}{\tau},\,\tfrac{x}{\sqrt\tau}\bigr)$，$\tau=T-t$，它精确求解 Navier--Stokes。
+
+  \vspace{1mm}
+  \footnotesize
+  连续自相似被 Ne\v{c}as--R\r{u}\v{z}i\v{c}ka--\v{S}ver\'ak / Tsai 排除，所以只能走\emph{离散自相似}、带等距 $R$ 的方向。
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{定量输入}
+  \small
+  论文 Theorem 1.1：存在光滑解 $u$ 于 $[0,1)\times\R^3$，初值 $u_0\in C_c^\infty$、无散、有限能量，且存在 $\kappa\in(0,\tfrac14)$ 与 $0<c\le C$，使
+  \[
+    c\tau^{-1/4}\le\|\nabla u(t)\|_{L^2}\le C\tau^{-1/4},\qquad
+    \|\nabla(u(t)-u^*_1(t))\|_{L^2}\le C\tau^{\kappa-1/4},\qquad 0\le t<1.
+  \]
+  \vspace{1mm}
+  下面所有命题只用这三样东西：
+  \begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item 上式（$\dot H^1$ 的收敛）；
+    \item 剖面的衰减 (1.3)；
+    \item 缩放、Sobolev 与 Hölder 不等式。
+  \end{enumerate}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{命题 A：局部范数下界}
+  \small
+  \begin{block}{}
+    对 $p\in(3,6]$ 存在 $c_p>0$，使 $0<\tau\le\tau_0$ 时
+    \[
+      \|u(t)\|_{L^p(B_{2\sqrt\tau})}\ge c_p\,\tau^{-\frac12+\frac{3}{2p}};
+      \qquad\text{特别地}\qquad \|u(t)\|_{L^\infty}\ge c\,\tau^{-1/2}.
+    \]
   \end{block}
 
   \vspace{2mm}
+  证明思路。写 $u=u^*+e$。
+  \[
+    \|u^*\|_{L^p(B_{2\sqrt\tau})}=\tau^{-\frac12+\frac{3}{2p}}\|W\|_{L^p(B_2)},
+  \]
+  \[
+    \|e\|_{L^p(B)}\le\abs{B}^{\frac16-\frac1p}\|e\|_{L^6}
+    \lesssim\tau^{\frac14-\frac{3}{2p}}\|\nabla e\|_2
+    \le C\tau^{\kappa-\frac{3}{2p}}.
+  \]
+  两者之比为 $\tau^{\kappa+\frac12-\frac3p}$。$p\in(3,6]$ 时 $\frac3p<1$，指数 $<\kappa-\frac12<0$，误差可忽略。
+  再由 $L^6$ 与球体积得 $L^\infty$ 下界。
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{命题 B：能量不集中、拟涡能集中}
+  \small
+  记 $B_{\rho\sqrt\tau}$ 为以原点为中心、半径 $\rho\sqrt\tau$ 的球。则
   \begin{itemize}
     \setlength{\itemsep}{2pt}
-    \item 机器检验的是\emph{编码后的命题}；编码是否忠实于论文，需要人逐一比对。
-    \item 形式化包本身未重新构建，其可编译性也未核实。
+    \item[(i)] $\displaystyle\int_{B_{\rho\sqrt\tau}}\abs{u(t)}^2\le C_\rho\,\tau^{1/2}$；
+    \item[(ii)] $\displaystyle c_R\,\tau^{-1/2}\le\int_{B_{R\sqrt\tau}}\abs{\nabla u(t)}^2\le C_R\,\tau^{-1/2}$（$R$ 充分大）；
+    \item[(iii)] 对任意固定 $\delta>0$，$\displaystyle \frac{\int_{\abs{x}\ge\delta}\abs{\nabla u(t)}^2}{\int_{\R^3}\abs{\nabla u(t)}^2}\to0$；
+    \item[(iv)] $\displaystyle\int_0^1\|\nabla u(t)\|_{L^2}^2\,dt\le\tfrac12\|u_0\|_{L^2}^2<\infty$。
   \end{itemize}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{核查方法}
-  \small
-  把从原始问题到数值证据的过程分成五个环节，每个环节标一个等级。
-
-  \vspace{2mm}
-  \begin{columns}[T]
-    \begin{column}{0.44\textwidth}
-      \textbf{五个环节}
-      \footnotesize
-      \begin{enumerate}
-        \setlength{\itemsep}{1pt}
-        \item 原始问题的表述
-        \item 论文中的定理陈述
-        \item Lean 中的命题编码
-        \item Lean 的证明
-        \item 证书数据与数值计算
-      \end{enumerate}
-    \end{column}
-    \begin{column}{0.52\textwidth}
-      \textbf{四个等级}
-      \footnotesize
-      \begin{itemize}
-        \setlength{\itemsep}{2pt}
-        \item[$M$] 机器验证：内核与独立内核均通过
-        \item[$C$] 计算验证：区间算术可复现
-        \item[$R$] 需人阅读两份文本作比较
-        \item[$N$] 缺少材料
-      \end{itemize}
-    \end{column}
-  \end{columns}
-
-  \vspace{3mm}
-  \begin{block}{编号}
-    \footnotesize
-    需要核查的断言编号为 $G_1$ 到 $G_9$。例如 $G_4$ 指「形式化对自相似剖面多要求的界是否能由论文假设推出」。
-  \end{block}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{被审计的两条链}
-  \small
-  \begin{block}{Euler：spine 模式}
-    \footnotesize
-    $42$ 个节点。每个 `Paper.Statement.R` 的 Lean 证明，恰好以论文中该结果所引用的结果为假设；引用图由 `VerifySpine.lean` 在机器上检查。\textbf{它不检查引用图本身是否正确}——那是 $22$ 条人工判断。
-  \end{block}
-  \begin{block}{Navier--Stokes：证书模式}
-    \footnotesize
-    证书数据 $\to$ 附录 B 的 $15$ 条条件 $\to$ Theorem 7.1 $\to$ 剖面 $\to$ Theorem 1.1 $\to$ 爆破。\\[1pt]
-    形式化先于论文写成；两者共享的是命题，证明不同。
-  \end{block}
-
-  \vspace{1mm}
-  \centering
-  \footnotesize
-  \textbf{一条链在论文与 Lean 之间是「引用图镜像」，另一条是「命题镜像」。}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{结果：九条缺口}
-  \centering
-  \small
-  \begin{tabular}{@{}llll@{}}
-    \toprule
-    编号 & 断言 & 判定 & 一句话依据 \\
-    \midrule
-    $G_1$ & 证书数据满足 App.~B 的 15 条 & \textcolor{red!75!black}{$N$} & 仅给哈希，未发布 \\
-    $G_2$ & 补丁包能编译 & 未复核 & 作者称「was not rebuilt」\\
-    $G_3$ & 弱剖面 $\Rightarrow$ 光滑剖面 & 无缺口 & 库定理 \texttt{Weak}$\to$\texttt{Periodic} \\
-    $G_4$ & 形式化所需的更强界 & 无缺口 & 由内部估计推出（见下） \\
-    $G_5$ & 证书定义的差异 & 已判定 & 差异是表示性的 \\
-    $G_6$ & $42$ 节点命题忠实 & 抽样通过 & $16/42$，零处语义不同 \\
-    $G_7$ & BKM 判据的替代 & 无缺口 & 两条不同证明 \\
-    $G_8$ & AI 是否改变论证 & $R$ & 已找到 3 个分叉 \\
-    $G_9$ & 导出接口完整性 & 闭合 & 四个字段齐全 \\
-    \bottomrule
-  \end{tabular}
-
-  \vspace{4mm}
-  \footnotesize
-  九条中 $5$ 条无缺口，$1$ 条已判定，$1$ 条 $N$ 级（数据未发布），$1$ 条未复核，$1$ 条不可完全解决。
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{发现一：命题层是忠实的}
-  \small
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \centering
-      \footnotesize
-      \begin{tabular}{@{}lcc@{}}
-        \toprule
-        差异形态 & 次数 \\
-        \midrule
-        常数显式化 & $5$ \\
-        量化次序显式化 & $4$ \\
-        补存在性/唯一性 & $3$ \\
-        证明内部式子升为结论 & $2$ \\
-        形式相同、常数不同 & $1$ \\
-        \midrule
-        \textbf{语义不同} & $\mathbf{0}$ \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-    \begin{column}{0.50\textwidth}
-      \footnotesize
-      Euler 的 $42$ 个节点抽样 $16$ 个，逐子句比对。\\[3pt]
-      24 处差异全部落入左表五类，没有一处改变命题语义。\\[3pt]
-      原先标为高风险的 $5$ 个节点（\S5 合成、\S8 极限）已全部比对。
-    \end{column}
-  \end{columns}
-
-  \vspace{2mm}
-  \begin{block}{一个副产品}
-    \footnotesize
-    论文三处写「绝对常数 $C$」，Lean 统一为 $18e^3$；论文两处写 $C_{\mathrm{step}}$，Lean 都给出 $\Gamma(P)\mathsf D^b$。
-  \end{block}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{案例：一处疑似缺口}
-  \small
-  \begin{block}{形式化比论文多要求一个界（$G_4$）}
-    \footnotesize
-    剖面 $(W,q)$：$W$ 为速度场，$q$ 为压力，$y$ 为自相似变量（以奇点为中心、按 $\sqrt{T-t}$ 缩放后的坐标）。\\[1pt]
-    论文只要求 $\abs{W(s,y)}\le C_W(1+\abs{y})^{-1}$；形式化另外要求 $\abs{\nabla q(s,y)}\le C(1+\abs{y})^{-3}$。
-  \end{block}
 
   \vspace{1mm}
   \footnotesize
-  按剖面方程解出压力梯度：
+  证明要点：$\nabla u^*=\tau^{-1}\nabla W(x/\sqrt\tau)$ 给出 $\tau^{-1/2}$ 的主项；误差 $\|\nabla e\|_2\le\tau^{\kappa-1/4}=o(\tau^{-1/4})$；尾部 $\int_{\abs{y}\ge R}\abs{\nabla W}^2\lesssim R^{-1}$。
+  \vspace{1mm}
+
+  \centering
+  \textbf{奇点附近：能量趋零，拟涡能发散并集中，总耗散有限。}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{命题 C：谱截断}
+  \small
+  记 $\hat u(t,\xi)$ 为 $u(t)$ 的 Fourier 变换。
+
+  \vspace{2mm}
+  \begin{block}{}
+    对任意 $m\ge1$ 存在 $C_m$，使 $\abs{\xi}\ge\tau^{-1/2}$ 时
+    \[
+      \abs{\hat u(t,\xi)}\le C_m\,\tau^{1+m/2}\abs{\xi}^{-m}.
+    \]
+    于是对 $m>3/2$ 与 $A\ge1$，$\displaystyle\int_{\abs{\xi}\ge A\tau^{-1/2}}\abs{\hat u(t,\xi)}^2\,d\xi\le C_{m,A}\,\tau^{2m+1/2}$。
+  \end{block}
+
+  \vspace{2mm}
+  证明：$\hat u(t,\xi)=\tau\,\hat W(s,\xi\sqrt\tau)$。由 (1.3) 的逐阶导数衰减，$\abs{\hat W(s,\eta)}\le C_m(1+\abs{\eta})^{-m}$（$m\ge3$ 时直接由 $L^1$ 估计，更大阶数同理）。代入 $\eta=\xi\sqrt\tau$ 并对 $\xi$ 积分。
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{命题 D：测度收敛}
+  \small
+  对任意 $\phi\in C_c^\infty(\R^3)$，沿 $t\uparrow1$，
   \[
-    \nabla q=-\partial_sW-\tfrac12W-\tfrac12(y\cdot\nabla)W+\Delta W-(W\cdot\nabla)W
+    \int\tau^{1/2}\abs{\nabla u(t,\sqrt\tau\,y)}^2\phi(y)\,dy\longrightarrow\int\abs{\nabla W(s,y)}^2\phi(y)\,dy,
   \]
-  逐项估计：$\tfrac12W$ 与 $\tfrac12(y\cdot\nabla)W$ 都是 $(1+\abs{y})^{-1}$ 量级，$\Delta W$ 与 $(W\cdot\nabla)W$ 是 $(1+\abs{y})^{-3}$，而 $\partial_sW$ 没有单独的先验界。只得到 $(1+\abs{y})^{-1}$。
+  \[
+    \int\abs{u(t,\sqrt\tau\,y)}^2\phi(y)\,dy\longrightarrow0.
+  \]
+
+  \vspace{2mm}
+  证明要点：换元 $x=\sqrt\tau y$；写 $\nabla u=\nabla u^*+\nabla e$。
+  \[
+    \int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W}^2\phi(y)\,dy,
+  \]
+  交叉项 $\lesssim\tau^{1/2}\tau^{-1/4}\tau^{\kappa-1/4}=\tau^\kappa\to0$，误差平方项 $\le\tau^{2\kappa}\to0$。
 
   \vspace{2mm}
   \centering
-  \textbf{这三项初看都是「无界」的。}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{关键一步：三项是同一个组合}
-  \small
-  设 $\tau=T-t$，$s=\log(T/\tau)$，$y=x/\sqrt\tau$，$u(t,x)=\tau^{-1/2}W(s,y)$。求导得
-  \[
-    \partial_t u(t,x)=\tau^{-3/2}\Big(\partial_sW+\tfrac12W+\tfrac12y\cdot\nabla W\Big).
-  \]
-  左边是 Euler 变量下的时间导数，而 Remark 1.2 引用的内部估计（Pineau--Vicol, Lemma 9.1）恰好控制它：
-  \[
-    \abs{\partial_t u(t,x)}\le C_*\,r^{-3},\qquad r=\tfrac12\max\{\abs{x},\sqrt\tau\},
-  \]
-  常数只依赖 $C_W$。于是三项之和为 $O(\tau^{3/2}r^{-3})$，在 $\abs{x}\ge\sqrt\tau$ 时等于 $8C_*\abs{y}^{-3}$。
-
-  \vspace{1mm}
-  \begin{alertblock}{结论}
-    \footnotesize
-    加上 $\abs{\Delta W}=O(\abs{y}^{-3})$ 与 $\abs{(W\cdot\nabla)W}=O(\abs{y}^{-3})$，得 $\abs{\nabla q}=O(\abs{y}^{-3})$。\\[2pt]
-    形式化的假设与论文 (1.3) \textbf{等价}，$G_4$ 不构成缺口。原判定是在中期之后重算时撤回的。
-  \end{alertblock}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{发现二：两份不同的证明}
-  \small
-  \begin{block}{Euler 论文 Corollary 8.3}
-    \footnotesize
-    论文的证明引用周期情形的 \textbf{Beale--Kato--Majda 判据}，一句话完成。
-  \end{block}
-  \begin{block}{Lean 版本}
-    \footnotesize
-    不使用该判据。利用 Proposition 8.2 的涡量下界，在相邻两级波的激活时刻之间积分。\\[1pt]
-    需要的区间长度下界不在 Theorem 7.1 的导出结论中，只存在于构造对象自身的字段里。\\[1pt]
-    整理后为五行：记 $\lambda_j$ 为第 $j$ 级频率，$L_j=4\log\lambda_{j+1}$ 为增益的对数，则每个区间的贡献与 $L_{j+1}$ 同阶，而 $L_{j+1}\to\infty$。
-  \end{block}
-
-  \vspace{1mm}
-  \centering
   \footnotesize
-  \textbf{形式化检验的是一份与论文不同的证明。结论相同，路径不同。}
+  缩放后的拟涡能测度弱收敛到 $\abs{\nabla W}^2dy$：奇点附近的形状完全由剖面决定。
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{边界与未决项}
+\begin{frame}{技巧：剖面比较原理}
   \small
-  \begin{block}{一条容易误解之处}
-    \footnotesize
-    仓库说明称「从弱剖面到光滑剖面这一步不在任何 statement 文件中」。库中存在内容正是这一步的定理（\texttt{periodicLerayProfileExists\_of\_weak}），它只是未被提升为 statement。\\[1pt]
-    \textbf{形式化验证的边界在接口，不在证明。}
-  \end{block}
+  这四条命题的推导可以整理成一套固定的做法：
+  \begin{enumerate}
+    \setlength{\itemsep}{2pt}
+    \item 写 $u=u^*+e$；
+    \item 对 $u^*$ 做精确缩放；
+    \item 对 $e$ 用 $\dot H^1$ 界与 Sobolev/Hölder；
+    \item 比较两部分的幂次。
+  \end{enumerate}
 
   \vspace{2mm}
-  \textbf{未决}
-  \footnotesize
-  \begin{itemize}
-    \setlength{\itemsep}{1pt}
-    \item $G_1$：证书数据未发布，整条链唯一不可复现的一环。
-    \item $G_2$：补丁包未重新构建，本机缺少对应版本的 Lean 与 Mathlib。
-  \end{itemize}
+  误差可忽略的条件是
+  \[
+    \kappa+\frac12-\frac3p<0\quad\Longleftrightarrow\quad p>3 .
+  \]
+  $p=3$ 时主项 $\|W\|_{L^3(B_2)}$ 与 $\tau$ 无关——$L^3$ 是缩放不变的临界范数。因此
+  \[
+    \|u(t)\|_{L^3}\ \text{的发散速率不能由上述方法给出。}
+  \]
+  （初版曾把 $L^3$ 下界写成 $\tau^{-1/2}$，那是错误的：缩放后主项是常数。）
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{新内容：奇点附近的三条读数}
+\begin{frame}{证明中的新方法}
   \small
-  记 $\tau=1-t$，$u$ 为 Theorem 1.1 的解，$u-u^*_1$ 在 $\dot H^1$ 中为 $O(\tau^{\kappa-1/4})$，$\kappa<\frac14$。
-
-  \vspace{1mm}
-  \begin{block}{命题 A（局部范数下界）}
+  \begin{block}{Euler 一侧}
     \footnotesize
-    $p\in(3,6]$：$\ \|u(t)\|_{L^p(B_{2\sqrt\tau})}\ge c_p\,\tau^{-\frac12+\frac{3}{2p}}$；从而 $\|u(t)\|_{L^\infty}\ge c\tau^{-1/2}$。
+    \textbf{Craik--Criminale 级联}：$U=D(t)x$ 上叠平面波 $w=a(t)F(k(t)\cdot x)$，$a\cdot k=0$，使 $(w\cdot\nabla)w\equiv0$；$k'=-D^\top k$，$a'=-Da+\frac{2k\cdot Da}{\abs{k}^2}k$。\\[1pt]
+    \textbf{增益对齐}：压力项变号给增益 $e^{\varepsilon^{-1/2}}$；取 $\varepsilon=L^{-2}$、$L=4\log\lambda_{j+1}$，使增益 $=\lambda_{j+1}^4$。\\[1pt]
+    \textbf{端点问题}：$\xi_{tt}+H\xi+(\nabla q)\circ X=f\circ X$ 与强制性 $Q(\xi)\ge\frac12\|\xi_t\|^2$（$H\le\mathrm{Id}$，$T\le1$）。
   \end{block}
-  \begin{block}{命题 B（能量不集中、拟涡能集中）}
+  \begin{block}{Navier--Stokes 一侧}
     \footnotesize
-    $\int_{B_{\rho\sqrt\tau}}|u|^2\le C_\rho\tau^{1/2}$；$\int_{B_{R\sqrt\tau}}|\nabla u|^2\asymp\tau^{-1/2}$；固定 $\delta$ 外部的拟涡能占比 $\to0$；总耗散 $\int_0^1\|\nabla u\|_2^2<\infty$。
+    \textbf{离散自相似}：连续情形被排除，只能走离散。\\[1pt]
+    \textbf{单值算子}：线性化流过一周期再复合 $R^{-1}$ 得 $M$，是自由流的紧扰动，本质谱半径 $\le e^{-S/4}<1$，故盘外只有有限个特征值。\\[1pt]
+    \textbf{有限维修正}：留出数据在 $E$（$M$ 的补空间）上的分量，Lyapunov--Perron 给出有界右逆，再用压缩映射。\\[1pt]
+    \textbf{证书}：有限参数近似剖面 + 区间算术验证显式不等式。
   \end{block}
-  \begin{block}{命题 C（谱截断）}
-    \footnotesize
-    $\abs{\xi}\ge\tau^{-1/2}$ 时 $|\hat u(t,\xi)|\le C_m\tau^{1+m/2}\abs{\xi}^{-m}$：没有超出自相似尺度的能谱尾。
-  \end{block}
-
-  \vspace{1mm}
-  \footnotesize
-  推论：$L^3$ 是临界范数，缩放只给常数，故 $\|u\|_{L^3}$ 的发散速率需要新估计。
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{新的问题}
+\begin{frame}{现实接口}
+  \small
+  \begin{block}{湍流}
+    \footnotesize
+    命题 B/C/D 说明该爆破解是\emph{单一尺度}的相干奇点：能量在 $\sqrt\tau$ 尺度内趋零、拟涡能集中到原点、总耗散有限、谱在 $\tau^{-1/2}$ 处截断。它不是统计意义上的 Kolmogorov 级联。
+  \end{block}
+  \begin{block}{数值天气预报与 CFD}
+    \footnotesize
+    分辨 $t\uparrow1$ 需要网格 $\ll\sqrt\tau$；超过 $A\tau^{-1/2}$ 的波数没有能量。区间算术证书为「带证书的数值发现」提供模板。
+  \end{block}
+  \begin{block}{理想流体}
+    \footnotesize
+    光滑周期初值即可失去正则性：光滑性不是三维方程的自动性质。
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{九个新问题}
   \scriptsize
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{itemize}
         \setlength{\itemsep}{2pt}
-        \item[(Q1)] 假设最小化：\texttt{Challenge.lean} 中强假设哪些真正被用到？
+        \item[(Q1)] 假设最小化：形式化里哪些强假设真正被用到？
         \item[(Q2)] 周期 $S$ 与旋转角 $2\pi/19$ 能否连续变化？$S$ 有最小值吗？
-        \item[(Q3)] 旋转离散自相似剖面是否存在？（Pineau--Vicol 只排除极端参数）
+        \item[(Q3)] 旋转离散自相似剖面是否存在？Pineau--Vicol 只排除极端参数。
         \item[(Q4)] 临界阈值 $\Lambda=\inf\{\|u_0\|_{\dot H^{1/2}}:u_0\text{ 爆破}\}$ 为正、取到吗？极小元素是否 DSS？
         \item[(Q5)] $\tau^{1/2}\|u(t)\|_\infty$ 有上界吗（$L^\infty$ 中的 Type I）？
       \end{itemize}
@@ -318,19 +258,26 @@
 
   \vspace{2mm}
   \footnotesize
-  已排除的错误方向：把 $L^3$ 下界写成 $\tau^{-1/2}$（$L^3$ 缩放不变，主项是常数）。
+  Q2、Q3、Q4、Q5 是可在一学期内启动的方向。
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{后续工作与致谢}
+\begin{frame}{结论与下一步}
   \small
   \begin{enumerate}
     \setlength{\itemsep}{3pt}
-    \item 在 Lean 中形式化压力梯度命题，使 \texttt{PeriodicSimilarityProfileExists} 与论文 (1.3) 等价。
-    \item 证书重算：独立重算附录 C 的近似剖面，用区间算术复核附录 B 的十五条条件。
-    \item 命题比对收尾：剩余 $26$ 个节点多为单点技术引理与 $5$ 个显示式节点。
-    \item 上述 Q1--Q9 中，Q2、Q3、Q4、Q5 是可在一学期内启动的课题。
+    \item 由 Theorem 1.1 的定量结论推出四条局部估计（命题 A--D）；证明只用缩放、Sobolev/Hölder 与三角不等式。
+    \item 方法核心是剖面比较原理；$L^3$ 临界性解释了为什么 $p>3$ 才有速率。
+    \item 由这些读数得到九个新问题，其中 Q2--Q5 是下一步可以动手的方向。
   \end{enumerate}
+
+  \vspace{3mm}
+  \begin{block}{下一步}
+    \footnotesize
+    1. 在 Lean 中形式化压力梯度命题，使形式化假设与论文假设等价；\\
+    2. 在证书数据发布后独立重算附录 C 的近似剖面；\\
+    3. 尝试把 Q4 的极小爆破问题写成 concentration-compactness 框架。
+  \end{block}
 
   \vfill
   \centering
