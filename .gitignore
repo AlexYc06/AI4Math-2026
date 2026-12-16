@@ -63,3 +63,15 @@ paper/y*.txt
 slides/z*.txt
 slides/pv*/
 
+
+dsh-usage-prompt.md
+final/*.aux
+final/*.log
+final/*.toc
+final/*.out
+
+
+midterm/slides/pv/
+midterm/slides/*.txt
+midterm/paper/*.txt
+

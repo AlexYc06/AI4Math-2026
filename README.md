@@ -29,11 +29,13 @@
 
 据此把待核断言编号为 $G_1$ 至 $G_9$。
 
-### 两条主要发现
+### 一个案例与两条发现
 
-**一、压力梯度的衰减条件。** 形式化要求自相似剖面的压力梯度满足 $|\nabla q|\le C(1+|y|)^{-3}$。论文只要求速度场满足 $|W|\le C_W(1+|y|)^{-1}$，其 Remark 1.2 明确指出所用内部估计**不需要压力界**。按剖面方程解出 $\nabla q$ 后逐项估计，$\tfrac12W$ 与 $\tfrac12(y\cdot\nabla)W$ 两项均为 $(1+|y|)^{-1}$ 量级且同为主项，不会相互抵消，故只能得到 $(1+|y|)^{-1}$。形式化的假设严格强于论文，相应定理严格弱于论文。详见 [`18_W11_G3与G4判定.md`](ns_euler_readability/18_W11_G3与G4判定.md)。
+**案例：一处疑似缺口如何关闭。** 形式化要求自相似剖面的压力梯度满足 $|\nabla q|\le C(1+|y|)^{-3}$，而论文只要求速度场 $|W|\le C_W(1+|y|)^{-1}$。按剖面方程逐项估计只能得到 $(1+|y|)^{-1}$，一度被判为缺口。重算发现，那几个「无界」的项合起来恰是 Euler 变量下的时间导数 $\partial_t u$，由 Remark 1.2 引用的内部估计控制，于是 $|\nabla q|\le C(1+|y|)^{-3}$ 成立，形式化的假设与论文等价。详见 [`21_后续研究_压力梯度的再判定.md`](ns_euler_readability/21_后续研究_压力梯度的再判定.md)。
 
-**二、两份不同的证明。** Euler 论文的 Corollary 8.3 引用周期情形的 Beale–Kato–Majda 判据完成证明；Lean 版本不使用该判据，改用涡量下界在相邻激活时刻之间积分，并为此证明了一条时间区间下界的估计。两者结论相同、路径不同。详见 [`09_G7判定与G9闭合.md`](ns_euler_readability/09_G7判定与G9闭合.md)。
+**发现一：两份不同的证明。** Euler 论文的 Corollary 8.3 引用周期情形的 Beale–Kato–Majda 判据完成证明；Lean 版本不使用该判据，改用涡量下界在相邻激活时刻之间积分，并为此证明了一条时间区间下界的估计。两者结论相同、路径不同。详见 [`09_G7判定与G9闭合.md`](ns_euler_readability/09_G7判定与G9闭合.md)。
+
+**发现二：命题层忠实。** 对 Euler 的 42 个节点抽样比对，未发现语义差异；所有差异都落在五种形态里（常数显式化、量化次序显式化、补存在性、证明内部式子升为结论、形式相同而常数不同）。
 
 ### 一处容易误解之处
 
@@ -47,9 +49,9 @@ Euler 的形式化含 42 个节点，对其中 11 个做了逐子句比对，未
 
 | 形式 | 文件 | 规格 |
 |---|---|---|
-| 数学论文 | [`paper/trust_chain_audit.pdf`](paper/trust_chain_audit.pdf) | 11 页，xelatex + ctexart |
-| 幻灯片 | [`slides/talk.pdf`](slides/talk.pdf) | 8 页，ctexbeamer |
-| 演讲稿 | [`slides/演讲稿.md`](slides/演讲稿.md) | 约 1050 字，5 分钟 |
+| 数学论文 | [`midterm/paper/trust_chain_audit.pdf`](midterm/paper/trust_chain_audit.pdf) | 11 页，xelatex + ctexart |
+| 幻灯片 | [`midterm/slides/talk.pdf`](midterm/slides/talk.pdf) | 8 页，ctexbeamer |
+| 演讲稿 | [`midterm/slides/演讲稿.md`](midterm/slides/演讲稿.md) | 约 1100 字，5 分钟 |
 
 编译方式：
 
