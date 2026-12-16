@@ -1,0 +1,288 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169,11pt,fontset=windows]{ctexbeamer}
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\curl}{\operatorname{curl}}
+
+\title[形式化审计]{三维 Euler 与 Navier--Stokes 有限时间爆破的形式化审计}
+\author{《人工智能与数学》期末报告}
+\institute{}
+\date{2026 年 12 月}
+
+\begin{document}
+
+%---------------------------------------------------------------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{两项结果}
+  \small
+  \begin{block}{Euler 方程（2026 年 11 月，56 页）}
+    \footnotesize
+    三维无外力 Euler 方程存在光滑周期初值，使解在有限时间失去正则性。速度保持有界，原点处涡量发散，远离原点时解光滑。
+  \end{block}
+  \begin{block}{Navier--Stokes 方程（2026 年 11 月，79 页）}
+    \footnotesize
+    存在光滑初值导致有限时间爆破，速率为 $(T-t)^{-1/4}$。否定 Fefferman 表述中的 (A)(B)，证明 (C)(D)。
+  \end{block}
+
+  \vspace{2mm}
+  \footnotesize
+  两份论文各附一份 Lean 4 形式化。Lean 把命题写成程序，由内核逐条检查。
+
+  \vspace{2mm}
+  \centering
+  \textbf{要核查的问题：这两份形式化覆盖了什么，没有覆盖什么。}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{为什么要核查}
+  \small
+  \begin{block}{Euler 形式化说明}
+    \footnotesize
+    「Both are checked by the Lean kernel relative to the statements encoded; \textbf{neither is human-reviewed}.」
+  \end{block}
+  \begin{block}{Navier--Stokes 形式化说明}
+    \footnotesize
+    「The patched package \textbf{was not rebuilt} when this repository was assembled.」
+  \end{block}
+
+  \vspace{2mm}
+  \begin{itemize}
+    \setlength{\itemsep}{2pt}
+    \item 机器检验的是\emph{编码后的命题}；编码是否忠实于论文，需要人逐一比对。
+    \item 形式化包本身未重新构建，其可编译性也未核实。
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{核查方法}
+  \small
+  把从原始问题到数值证据的过程分成五个环节，每个环节标一个等级。
+
+  \vspace{2mm}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \textbf{五个环节}
+      \footnotesize
+      \begin{enumerate}
+        \setlength{\itemsep}{1pt}
+        \item 原始问题的表述
+        \item 论文中的定理陈述
+        \item Lean 中的命题编码
+        \item Lean 的证明
+        \item 证书数据与数值计算
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \textbf{四个等级}
+      \footnotesize
+      \begin{itemize}
+        \setlength{\itemsep}{2pt}
+        \item[$M$] 机器验证：内核与独立内核均通过
+        \item[$C$] 计算验证：区间算术可复现
+        \item[$R$] 需人阅读两份文本作比较
+        \item[$N$] 缺少材料
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{3mm}
+  \begin{block}{编号}
+    \footnotesize
+    需要核查的断言编号为 $G_1$ 到 $G_9$。例如 $G_4$ 指「形式化对自相似剖面多要求的界是否能由论文假设推出」。
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{被审计的两条链}
+  \small
+  \begin{block}{Euler：spine 模式}
+    \footnotesize
+    $42$ 个节点。每个 `Paper.Statement.R` 的 Lean 证明，恰好以论文中该结果所引用的结果为假设；引用图由 `VerifySpine.lean` 在机器上检查。\textbf{它不检查引用图本身是否正确}——那是 $22$ 条人工判断。
+  \end{block}
+  \begin{block}{Navier--Stokes：证书模式}
+    \footnotesize
+    证书数据 $\to$ 附录 B 的 $15$ 条条件 $\to$ Theorem 7.1 $\to$ 剖面 $\to$ Theorem 1.1 $\to$ 爆破。\\[1pt]
+    形式化先于论文写成；两者共享的是命题，证明不同。
+  \end{block}
+
+  \vspace{1mm}
+  \centering
+  \footnotesize
+  \textbf{一条链在论文与 Lean 之间是「引用图镜像」，另一条是「命题镜像」。}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{结果：九条缺口}
+  \centering
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    编号 & 断言 & 判定 & 一句话依据 \\
+    \midrule
+    $G_1$ & 证书数据满足 App.~B 的 15 条 & \textcolor{red!75!black}{$N$} & 仅给哈希，未发布 \\
+    $G_2$ & 补丁包能编译 & 未复核 & 作者称「was not rebuilt」\\
+    $G_3$ & 弱剖面 $\Rightarrow$ 光滑剖面 & 无缺口 & 库定理 \texttt{Weak}$\to$\texttt{Periodic} \\
+    $G_4$ & 形式化所需的更强界 & 无缺口 & 由内部估计推出（见下） \\
+    $G_5$ & 证书定义的差异 & 已判定 & 差异是表示性的 \\
+    $G_6$ & $42$ 节点命题忠实 & 抽样通过 & $16/42$，零处语义不同 \\
+    $G_7$ & BKM 判据的替代 & 无缺口 & 两条不同证明 \\
+    $G_8$ & AI 是否改变论证 & $R$ & 已找到 3 个分叉 \\
+    $G_9$ & 导出接口完整性 & 闭合 & 四个字段齐全 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4mm}
+  \footnotesize
+  九条中 $5$ 条无缺口，$1$ 条已判定，$1$ 条 $N$ 级（数据未发布），$1$ 条未复核，$1$ 条不可完全解决。
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{发现一：命题层是忠实的}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        差异形态 & 次数 \\
+        \midrule
+        常数显式化 & $5$ \\
+        量化次序显式化 & $4$ \\
+        补存在性/唯一性 & $3$ \\
+        证明内部式子升为结论 & $2$ \\
+        形式相同、常数不同 & $1$ \\
+        \midrule
+        \textbf{语义不同} & $\mathbf{0}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      Euler 的 $42$ 个节点抽样 $16$ 个，逐子句比对。\\[3pt]
+      24 处差异全部落入左表五类，没有一处改变命题语义。\\[3pt]
+      原先标为高风险的 $5$ 个节点（\S5 合成、\S8 极限）已全部比对。
+    \end{column}
+  \end{columns}
+
+  \vspace{2mm}
+  \begin{block}{一个副产品}
+    \footnotesize
+    论文三处写「绝对常数 $C$」，Lean 统一为 $18e^3$；论文两处写 $C_{\mathrm{step}}$，Lean 都给出 $\Gamma(P)\mathsf D^b$。
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{案例：一处疑似缺口}
+  \small
+  \begin{block}{形式化比论文多要求一个界（$G_4$）}
+    \footnotesize
+    剖面 $(W,q)$：$W$ 为速度场，$q$ 为压力，$y$ 为自相似变量（以奇点为中心、按 $\sqrt{T-t}$ 缩放后的坐标）。\\[1pt]
+    论文只要求 $\abs{W(s,y)}\le C_W(1+\abs{y})^{-1}$；形式化另外要求 $\abs{\nabla q(s,y)}\le C(1+\abs{y})^{-3}$。
+  \end{block}
+
+  \vspace{1mm}
+  \footnotesize
+  按剖面方程解出压力梯度：
+  \[
+    \nabla q=-\partial_sW-\tfrac12W-\tfrac12(y\cdot\nabla)W+\Delta W-(W\cdot\nabla)W
+  \]
+  逐项估计：$\tfrac12W$ 与 $\tfrac12(y\cdot\nabla)W$ 都是 $(1+\abs{y})^{-1}$ 量级，$\Delta W$ 与 $(W\cdot\nabla)W$ 是 $(1+\abs{y})^{-3}$，而 $\partial_sW$ 没有单独的先验界。只得到 $(1+\abs{y})^{-1}$。
+
+  \vspace{2mm}
+  \centering
+  \textbf{这三项初看都是「无界」的。}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{关键一步：三项是同一个组合}
+  \small
+  设 $\tau=T-t$，$s=\log(T/\tau)$，$y=x/\sqrt\tau$，$u(t,x)=\tau^{-1/2}W(s,y)$。求导得
+  \[
+    \partial_t u(t,x)=\tau^{-3/2}\Big(\partial_sW+\tfrac12W+\tfrac12y\cdot\nabla W\Big).
+  \]
+  左边是 Euler 变量下的时间导数，而 Remark 1.2 引用的内部估计（Pineau--Vicol, Lemma 9.1）恰好控制它：
+  \[
+    \abs{\partial_t u(t,x)}\le C_*\,r^{-3},\qquad r=\tfrac12\max\{\abs{x},\sqrt\tau\},
+  \]
+  常数只依赖 $C_W$。于是三项之和为 $O(\tau^{3/2}r^{-3})$，在 $\abs{x}\ge\sqrt\tau$ 时等于 $8C_*\abs{y}^{-3}$。
+
+  \vspace{1mm}
+  \begin{alertblock}{结论}
+    \footnotesize
+    加上 $\abs{\Delta W}=O(\abs{y}^{-3})$ 与 $\abs{(W\cdot\nabla)W}=O(\abs{y}^{-3})$，得 $\abs{\nabla q}=O(\abs{y}^{-3})$。\\[2pt]
+    形式化的假设与论文 (1.3) \textbf{等价}，$G_4$ 不构成缺口。原判定是在中期之后重算时撤回的。
+  \end{alertblock}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{发现二：两份不同的证明}
+  \small
+  \begin{block}{Euler 论文 Corollary 8.3}
+    \footnotesize
+    论文的证明引用周期情形的 \textbf{Beale--Kato--Majda 判据}，一句话完成。
+  \end{block}
+  \begin{block}{Lean 版本}
+    \footnotesize
+    不使用该判据。利用 Proposition 8.2 的涡量下界，在相邻两级波的激活时刻之间积分。\\[1pt]
+    需要的区间长度下界不在 Theorem 7.1 的导出结论中，只存在于构造对象自身的字段里。\\[1pt]
+    整理后为五行：记 $\lambda_j$ 为第 $j$ 级频率，$L_j=4\log\lambda_{j+1}$ 为增益的对数，则每个区间的贡献与 $L_{j+1}$ 同阶，而 $L_{j+1}\to\infty$。
+  \end{block}
+
+  \vspace{1mm}
+  \centering
+  \footnotesize
+  \textbf{形式化检验的是一份与论文不同的证明。结论相同，路径不同。}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{边界与未决项}
+  \small
+  \begin{block}{一条容易误解之处}
+    \footnotesize
+    仓库说明称「从弱剖面到光滑剖面这一步不在任何 statement 文件中」。库中存在内容正是这一步的定理（\texttt{periodicLerayProfileExists\_of\_weak}），它只是未被提升为 statement。\\[1pt]
+    \textbf{形式化验证的边界在接口，不在证明。}
+  \end{block}
+
+  \vspace{2mm}
+  \textbf{未决}
+  \footnotesize
+  \begin{itemize}
+    \setlength{\itemsep}{1pt}
+    \item $G_1$：证书数据未发布，整条链唯一不可复现的一环。
+    \item $G_2$：补丁包未重新构建，本机缺少对应版本的 Lean 与 Mathlib。
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{后续问题}
+  \small
+  \begin{enumerate}
+    \setlength{\itemsep}{3pt}
+    \item \textbf{形式化}：在 Lean 中证明第 9 页的命题，使 \texttt{PeriodicSimilarityProfileExists} 与论文 (1.3) 等价。
+    \item \textbf{假设最小化}：逐个削弱 \texttt{Challenge.lean} 中的强假设，确定证明真正用到的部分。
+    \item \textbf{命题比对的收尾}：剩余 $26$ 个节点多为单点技术引理与 $5$ 个显示式节点。
+    \item \textbf{证书重算}：独立重算附录 C 的近似剖面，并用区间算术复核附录 B 的十五条条件。
+    \item \textbf{假设保真度}：把本轮用到的检查整理成可复用的清单或工具。
+    \item \textbf{证明分叉}：Euler 的形式化能否改用周期 BKM 判据，从而与论文同构。
+  \end{enumerate}
+
+  \vfill
+  \centering
+  谢谢
+\end{frame}
+
+\end{document}
