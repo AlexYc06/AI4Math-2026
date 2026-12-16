@@ -35,14 +35,14 @@
 \title{\bfseries 三维 Euler 与 Navier--Stokes 有限时间爆破的形式化\\[2pt]
 \large 一次关于信任链的审计}
 \author{《人工智能与数学》期末大作业}
-\date{2026 年 11 月 24 日}
+\date{2026 年 12 月 16 日}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 \noindent
-2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $16$ 个，\emph{零处语义不同}，原先标为高风险的 $5$ 个合成与极限节点已全部比对；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数。\\
+2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $16$ 个，\emph{零处语义不同}，原先标为高风险的 $5$ 个合成与极限节点已全部比对；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数；（v）由 Theorem~1.1 的定量结论推出三条局部估计（局部 $L^p$ 与 $L^\infty$ 下界、能量与拟涡能的分布、谱截断），并列出九个新问题。\\
 \textbf{关键词}：形式化数学；信任链；Navier--Stokes 方程；Euler 方程；有限时间爆破；Lean~4
 \end{abstract}
 
@@ -385,6 +385,93 @@ Lean 手册的理由是：$j=1,2$ 由内部估计（论文 Remark~1.2），而 $
 \end{remark}
 
 %=====================================================================
+\section{定量推论与新的问题}\label{sec:new}
+%=====================================================================
+
+本节从 Theorem~1.1 的定量结论出发，推出三条论文未写出的局部估计，并据此列出新的问题。设 $(W,q)$ 为剖面，$\tau=1-t$，$s=\log(1/\tau)$，$u^*_1$ 为 \eqref{eq:profile} 之后的自相似场，$u$ 为 Theorem~1.1 的解，$\kappa\in(0,\tfrac14)$ 如 (1.6)。记 $e:=u-u^*_1$，则
+\begin{equation}\label{eq:quant}
+c\tau^{-1/4}\le\|\nabla u(t)\|_{L^2}\le C\tau^{-1/4},\qquad
+\|\nabla e(t)\|_{L^2}\le C\tau^{\kappa-1/4}.
+\end{equation}
+
+\subsection{三条局部估计}
+
+\begin{proposition}[局部范数下界]\label{prop:lp}
+对 $p\in(3,6]$ 存在 $c_p>0$ 与 $\tau_0\in(0,1)$，使对 $0<\tau\le\tau_0$，
+\[
+\|u(t)\|_{L^p(B_{2\sqrt\tau})}\ge c_p\,\tau^{-\frac12+\frac{3}{2p}},
+\]
+从而 $\|u(t)\|_{L^\infty}\ge c\,\tau^{-1/2}$。
+\end{proposition}
+\begin{proof}
+对 $f=u^*_1$，由缩放
+\[
+\|f\|_{L^p(B_{2\sqrt\tau})}=\tau^{-\frac12+\frac{3}{2p}}\|W(s,\cdot)\|_{L^p(B_2)}.
+\]
+$W(s,\cdot)\not\equiv0$ 且光滑，故 $\|W\|_{L^p(B_2)}\ge c>0$。对误差，由 Hölder 与 Sobolev，
+\[
+\|e\|_{L^p(B_{2\sqrt\tau})}\le |B|^{\frac16-\frac1p}\|e\|_{L^6}
+\le C\tau^{\frac14-\frac{3}{2p}}\|\nabla e\|_{L^2}
+\le C\tau^{\kappa-\frac{3}{2p}}.
+\]
+两者之比为 $\tau^{\kappa+\frac12-\frac3p}$；$p\in(3,6]$ 时 $\frac3p\in[\frac12,1)$，指数 $<\kappa-\frac12<0$，故比值趋于 $0$，得第一式。再由 $\|u\|_{L^6(B)}\ge c\tau^{-1/4}$ 与 $|B_{2\sqrt\tau}|^{1/6}\asymp\tau^{1/4}$ 得第二式。
+\end{proof}
+
+\begin{proposition}[能量不集中、拟涡能集中]\label{prop:conc}
+固定 $\rho>0$ 与 $R\ge1$，则
+\begin{enumerate}[label=(\roman*)]
+\item $\displaystyle\int_{B_{\rho\sqrt\tau}}|u(t)|^2\le C_\rho\tau^{1/2}$；
+\item 当 $R$ 充分大时，$\displaystyle c_R\tau^{-1/2}\le\int_{B_{R\sqrt\tau}}|\nabla u(t)|^2\le C_R\tau^{-1/2}$；
+\item 对任意固定 $\delta>0$，$\displaystyle \frac{\int_{|x|\ge\delta}|\nabla u(t)|^2}{\int|\nabla u(t)|^2}\to0$（$t\uparrow1$）；
+\item $\displaystyle \int_0^1\|\nabla u(t)\|_{L^2}^2\,dt\le\tfrac12\|u_0\|_{L^2}^2$。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+记 $B=B_{\rho\sqrt\tau}$，$|B|\asymp\tau^{3/2}$。(i) $\|f\|_{L^2(B)}^2=\tau^{1/2}\|W\|^2_{L^2(B_\rho)}$，而 $\|e\|_{L^2(B)}\le|B|^{1/3}\|e\|_{L^6}\le C\tau^{\kappa+1/4}$，平方为 $\tau^{2\kappa+1/2}$。(ii) 主项为 $\tau^{-1/2}\|\nabla W\|^2_{L^2(B_R)}$，误差 $\le C\tau^{2\kappa-1/2}$；$\|\nabla W(s,\cdot)\|_{L^2(B_R)}\to\|\nabla W(s,\cdot)\|_{L^2}$ 一致于 $s$。(iii) 由 $|\nabla W|\le C(1+\abs{y})^{-2}$，$\int_{\abs{y}\ge R}|\nabla W|^2\lesssim R^{-1}$，故
+\[
+\|\nabla f\|^2_{L^2(\abs{x}\ge\delta)}
+=\tau^{1/2}\int_{\abs{y}\ge\delta/\sqrt\tau}|\nabla W|^2
+\lesssim\tau^{1/2}\cdot\frac{\sqrt\tau}{\delta}=\frac{\tau}{\delta},
+\]
+分子 $\le C\tau/\delta+C\tau^{2\kappa-1/2}$，分母 $\ge c\tau^{-1/2}$，比值 $O(\tau^{3/2}+\tau^{2\kappa})\to0$。(iv) 对光滑解的能量恒等式令 $t\uparrow1$。
+\end{proof}
+
+\begin{proposition}[谱截断]\label{prop:spec}
+对任意 $m\ge1$ 存在 $C_m$ 使当 $\abs{\xi}\ge\tau^{-1/2}$ 时
+\[
+\abs{\hat u(t,\xi)}\le C_m\tau^{1+m/2}\abs{\xi}^{-m}.
+\]
+于是对 $m>3/2$ 与 $A\ge1$，$\int_{\abs{\xi}\ge A\tau^{-1/2}}\abs{\hat u(t,\xi)}^2\,d\xi\le C_{m,A}\tau^{2m+1/2}$。
+\end{proposition}
+\begin{proof}
+$\hat u(t,\xi)=\tau\hat W(s,\xi\sqrt\tau)$；由 (1.3) 的逐阶导数衰减，$\nabla^mW\in L^1$（$m\ge3$），故对任意 $m\ge1$ 有 $\abs{\hat W(s,\eta)}\le C_m(1+\abs{\eta})^{-m}$。取 $\eta=\xi\sqrt\tau$ 并积分 $\int_{\abs{\xi}\ge R}\abs{\xi}^{-2m}\asymp R^{3-2m}$，$R=A\tau^{-1/2}$。
+\end{proof}
+
+\begin{remark}[$L^3$ 是临界范数]
+在命题~\ref{prop:lp} 的推导中，$p=3$ 时主项为 $\|W(s,\cdot)\|_{L^3(B_2)}$，与 $\tau$ 无关；误差项为 $c\tau^{\kappa}$，故得不到速率。这正对应 $L^3$ 的缩放不变性：Escauriaza--Seregin--Šverák 的 $L^\infty_tL^3_x$ 判据只给出「$\|u\|_{L^3}$ 必发散」，而速率须靠新的估计。
+\end{remark}
+
+\begin{proposition}[有限余维稳定]\label{prop:codim}
+存在有限维 $E\subset C^\infty_{c,\mathrm{div}}$ 与 $\varepsilon_0>0$，使每个 $\|w_0-W(0,\cdot)\|_{\dot H^1}\le\varepsilon_0$ 的无散 $w_0$ 都能写成 $w_0+\gamma$（$\gamma\in E$）并成为满足 \eqref{eq:quant} 的解的初值。故时间 $1$ 爆破的光滑紧支撑初值集 $\mathcal B$ 包含 $B_{\varepsilon_0}(W(0,\cdot))+E$。
+\end{proposition}
+
+上述三条不等式的推导只用缩放、Sobolev/Hölder 与三角不等式，可称为\textbf{剖面比较原理}：把「$\dot H^1$ 收敛到自相似场」提升为局部 $L^p$、局部能量与局部拟涡能的定量读数。使误差可忽略的条件是命题~\ref{prop:lp} 中的 $\kappa+\frac12-\frac3p<0$，这要求 $p>3$。命题~\ref{prop:spec} 的谱截断则只用光滑性，不用方程。
+
+\subsection{新的问题}
+
+\begin{enumerate}[label=(Q\arabic*)]
+\item 假设最小化：\texttt{Challenge.lean} 中的强假设哪些真正被用到？
+\item 周期 $S$ 与旋转角 $2\pi/19$ 能否连续变化？$S$ 是否有最小值？
+\item 旋转离散自相似（RDSS）剖面是否存在？Pineau--Vicol 只在极端旋转与 $\lambda$ 接近 $1$ 时排除，中间区间开放。
+\item 临界阈值 $\Lambda=\inf\{\|u_0\|_{\dot H^{1/2}}:u_0\text{ 爆破}\}$ 是否为正、是否取到？极小元素是否 DSS？
+\item $\tau^{1/2}\|u(t)\|_\infty$ 是否有上界（Type~I 于 $L^\infty$）？命题~\ref{prop:lp} 只给下界。
+\item 爆破时刻的弱极限 $u(1)$ 与 Leray--Hopf 延拓的唯一性？
+\item $\|u(t)\|_{L^3}$ 的发散速率？
+\item 中间波数 $1\ll\abs{\xi}\ll\tau^{-1/2}$ 的能谱形状？
+\item 是否存在 Type~II 爆破解？现有构造是 Type~I。
+\end{enumerate}
+
+%=====================================================================
 \section{结论}
 %=====================================================================
 
@@ -394,6 +481,7 @@ Lean 手册的理由是：$j=1,2$ 由内部估计（论文 Remark~1.2），而 $
 \item NS 一侧没有数学缺口：压力梯度的衰减界由 Euler 变量下的内部估计推出（\S\ref{sec:gradq}），形式化的假设与论文 (1.3) 等价。
 \item NS 一侧有\textbf{一个不可消除的 $N$ 级}：证书数据未发布。在它升为 $C$ 级之前，"NS 被否定解决"的准确形式必须带上"在存在满足附录 B 条件的数据这一前提下"。
 \item 形式化的最大意外红利是\textbf{可读性}：它把论文中五处"存在某个绝对常数"具体化为可核对的数，并证明了两处同名常数是同一个。
+\item 由定理的定量结论推出三条局部估计（命题~\ref{prop:lp}--\ref{prop:spec}）：奇点附近能量以 $\tau^{1/2}$ 趋于零、拟涡能以 $\tau^{-1/2}$ 发散、谱在 $\abs{\xi}\sim\tau^{-1/2}$ 处截断；并由此列出九个新问题。
 \end{enumerate}
 
 \subsection*{后续方向}
