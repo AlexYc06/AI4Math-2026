@@ -42,7 +42,7 @@
 
 \begin{abstract}
 \noindent
-2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $11$ 个，\emph{零处语义不同}，但残余风险集中于 $5$ 个合成节点；（ii）NS 一侧有一条\emph{真正需要新数学}的缺口——形式化所要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 既未被论文陈述，也非其假设的推论，而论文注记明确以"不需要压力界"为设计目标；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数。\\
+2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $11$ 个，\emph{零处语义不同}，但残余风险集中于 $5$ 个合成节点；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数。\\
 \textbf{关键词}：形式化数学；信任链；Navier--Stokes 方程；Euler 方程；有限时间爆破；Lean~4
 \end{abstract}
 
@@ -82,10 +82,10 @@
 
 \begin{enumerate}[label=(\arabic*)]
 \item 提出一条五段式\textbf{信任链}（\S\ref{sec:method}）与四条判定等级，把"机器已验证"变成可枚举、可逐条判定的对象。
-\item 登记九条缺口 $G_1$--$G_9$ 并给出判定（\S\ref{sec:result}）。其中 $4$ 条判定为无缺口，$1$ 条为真缺口，$1$ 条为 $N$ 级，$2$ 条未决，$1$ 条不可完全解决。
+\item 登记九条缺口 $G_1$--$G_9$ 并给出判定（\S\ref{sec:result}）。其中 $5$ 条判定为无缺口（$G_3,G_4,G_6,G_7,G_9$），$1$ 条已判定（$G_5$），$1$ 条为 $N$ 级，$1$ 条未复核，$1$ 条不可完全解决。
 \item 对 Euler 的 $42$ 个节点作命题保真度抽样（$11/42$），给出\textbf{差异的五种形态}（\S\ref{sec:fidelity}），并观察到"形式化弱于论文"的案例数为零。
 \item 给出一个定量刻画（\S\ref{sec:curl}）：论文在 Corollary~8.3 处引用的 Beale--Kato--Majda 判据，被 Lean 版本替换为一段自足的时钟估计；本文复现该估计，并证明形式化所依赖的区间长度下界来自构造自带的字段而非导出结论。
-\item 指出一处\textbf{真缺口}（\S\ref{sec:gradq}）：形式化对压力梯度的衰减要求，论文既未陈述也未推导。
+\item 关闭一处疑似缺口（\S\ref{sec:gradq}）：形式化对压力梯度的衰减要求曾被判为缺口；本文证明它由 Euler 变量下的内部估计推出，据此撤回原判定。
 \end{enumerate}
 
 %=====================================================================
@@ -210,7 +210,7 @@ W(s+S,y)=R\,W(s,R^{-1}y),\qquad \abs{W}\le C_W(1+\abs{y})^{-1}.
 $G_1$ & 存在满足附录 B 十五条条件的证书数据 & $N$ & 论文摘要仅给哈希；Lean 手册："contains no data" \\
 $G_2$ & 打了 2026-11-20 补丁的包能编译 & 未复核 & 仓库说明："was not rebuilt" \\
 $G_3$ & 弱剖面 $\Rightarrow$ 光滑剖面（Prop.~7.11） & 无缺口 & 库定理 \texttt{periodicLerayProfileExists\_of\_weak} 恰为弱到强 \\
-$G_4$ & (1.3) 型剖面 $\Rightarrow$ 形式化所需的更强界 & \textbf{真缺口} & 见 \S\ref{sec:gradq} \\
+$G_4$ & (1.3) 型剖面 $\Rightarrow$ 形式化所需的更强界 & \textbf{无缺口} & 见 \S\ref{sec:gradq} \\
 $G_5$ & 证书定义与 \S7.1--7.3 的差异 & 已判定 & 论文 \S7.3 末句把形式交给 App.~B.1；差异是表示性的 \\
 \bottomrule
 \end{tabular}
@@ -239,7 +239,7 @@ $G_9$ & \texttt{Theorem71Conclusions} 的导出字段覆盖 Prop.~8.2 所需 & �
 
 \subsection{总表}
 
-九条缺口中：$4$ 条无缺口（$G_3,G_6,G_7,G_9$），$1$ 条已判定（$G_5$），$1$ 条真缺口（$G_4$），$1$ 条 $N$ 级（$G_1$），$1$ 条未复核（$G_2$），$1$ 条不可完全解决（$G_8$）。
+九条缺口中：$5$ 条无缺口（$G_3,G_4,G_6,G_7,G_9$），$1$ 条已判定（$G_5$），$1$ 条 $N$ 级（$G_1$），$1$ 条未复核（$G_2$），$1$ 条不可完全解决（$G_8$）。
 
 %=====================================================================
 \section{命题保真度的抽样检验}\label{sec:fidelity}
@@ -335,7 +335,7 @@ $14$ 处"形式化多说"全部落入下列形态，可作为后续审计的模�
 \end{remark}
 
 %=====================================================================
-\section{一处真缺口：压力梯度的衰减}\label{sec:gradq}
+\section{一处疑似缺口及其关闭：压力梯度的衰减}\label{sec:gradq}
 %=====================================================================
 
 形式化的剖面存在性假设 \texttt{PeriodicSimilarityProfileExists} 比论文 (1.3) 多要求
@@ -344,40 +344,36 @@ $14$ 处"形式化多说"全部落入下列形态，可作为后续审计的模�
 \end{equation}
 Lean 手册的理由是：$j=1,2$ 由内部估计（论文 Remark~1.2），而 $\nabla q$ 一条"a standard consequence of the bounds on $W$, since the equation determines the pressure gradient".
 
-论文 Remark~1.2 确实覆盖 $j=1$（即 (1.3) 第二条）与 $j=2$，且明确指出所用的内部估计"requires no bound on the pressure"，并在末尾断言 Theorem~1.1 的假设可退化为"a nonzero smooth solution of (1.2) with the first bound of (1.3)"。换言之，作者是\emph{刻意}避开压力界的。
-
-那么 $\nabla q$ 一条能否由 (1.3) 推出？由 \eqref{eq:profile} 解出
+论文 Remark~1.2 确实覆盖 $j=1$（即 (1.3) 第二条）与 $j=2$，并明确指出所用的内部估计"requires no bound on the pressure"。剩下的问题是 $\nabla q$ 那一条。由 \eqref{eq:profile} 解出
 \begin{equation}\label{eq:gradq}
 \nabla q=-\partial_sW-\tfrac12W-\tfrac12(y\cdot\nabla)W+\Delta W-(W\cdot\nabla)W .
 \end{equation}
-在 $\abs{W}\le C(1+\abs{y})^{-1}$ 与 $\abs{\nabla^2W}\le C(1+\abs{y})^{-3}$ 下逐项估计：
+若把各项分开估计：$\tfrac12W$ 与 $\tfrac12(y\cdot\nabla)W$ 均为 $O((1+\abs{y})^{-1})$，$\Delta W$ 与 $(W\cdot\nabla)W$ 为 $O((1+\abs{y})^{-3})$，而 $\partial_sW$ 没有单独的先验界，于是只得到 $\abs{\nabla q}=O((1+\abs{y})^{-1})$。表面上这构成一处缺口。
 
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-项 & 量级 \\
-\midrule
-$\tfrac12W$ & $O\bigl((1+\abs{y})^{-1}\bigr)$ \\
-$\tfrac12(y\cdot\nabla)W$ & $O\bigl(\abs{y}(1+\abs{y})^{-2}\bigr)=O\bigl((1+\abs{y})^{-1}\bigr)$ \\
-$\Delta W$ & $O\bigl((1+\abs{y})^{-3}\bigr)$ \\
-$(W\cdot\nabla)W$ & $O\bigl((1+\abs{y})^{-3}\bigr)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-两个 $O((1+\abs{y})^{-1})$ 的项都是主项，不会自相抵消。故逐项估计只给 $\abs{\nabla q}=O((1+\abs{y})^{-1})$，而 \eqref{eq:extra} 要求的是 $(1+\abs{y})^{-3}$。
-
-要得到后者，须改走压力方程的整体估计
-\begin{equation}\label{eq:poisson}
--\Delta q=\partial_i\partial_j(W_iW_j),
+关键在于，\eqref{eq:gradq} 中「逐项无界」的三项恰是同一个组合。设 $\tau=T-t$、$s=\log(T/\tau)$、$y=x/\sqrt\tau$，并令 $u(t,x)=\tau^{-1/2}W(s,y)$。直接求导得
+\begin{equation}\label{eq:identity}
+\partial_t u(t,x)=\tau^{-3/2}\Big(\partial_sW+\tfrac12W+\tfrac12y\cdot\nabla W\Big).
 \end{equation}
-用 $W\otimes W$ 的源 $O(\abs{y}^{-2})$ 在无穷远的 Newton 势衰减。这条路论文未走，Remark~1.2 的措辞亦表明作者不打算走。
+而论文 Remark~1.2 引用的内部估计（Pineau--Vicol, \emph{On rotated backwards self-similar solutions of the incompressible 3D Navier--Stokes equations}, arXiv:2607.09619, Lemma~9.1）控制的正是 $\partial_tu$：存在只依赖 $C_W$ 的 $C_*$，使对一切 $t<T$ 与 $x\in\R^3$，令 $r=\tfrac12\max\{\abs{x},\sqrt\tau\}$，
+\begin{equation}\label{eq:interior}
+\abs{\partial_tu(t,x)}\le C_*\,r^{-3}.
+\end{equation}
+（在半径 $r$ 的柱上 $\abs{u}\le C_W/r$；线性部分给出 $O(U/r^2)=O(C_Wr^{-3})$，非线性部分在缩放后的方程中多带因子 $Ur$，给出 $O(U^2/r)=O(C_W^2r^{-3})$。）
 
-\begin{question}[$\mathrm{P1}'$]
-设 $W$ 是 \eqref{eq:profile} 的光滑解，满足 $\abs{W}\le C(1+\abs{y})^{-1}$。能否推出 $\abs{\nabla q}\le C'(1+\abs{y})^{-3}$？或者，存在反例？
-\end{question}
+由 \eqref{eq:identity} 与 \eqref{eq:interior}，$\bigl\lvert\partial_sW+\tfrac12W+\tfrac12y\cdot\nabla W\bigr\rvert\le C_*\tau^{3/2}r^{-3}$。当 $\abs{x}\ge\sqrt\tau$ 时 $r=\abs{x}/2$，右端等于 $8C_*\abs{y}^{-3}$；当 $\abs{x}<\sqrt\tau$ 时右端有界而 $\abs{y}<1$。两类情形都给出 $O((1+\abs{y})^{-3})$。另一方面 $\abs{\Delta W}\le C(1+\abs{y})^{-3}$，且 $\abs{(W\cdot\nabla)W}\le\abs{W}\abs{\nabla W}\le C(1+\abs{y})^{-3}$。三项相加得
 
-这是本次审计中唯一需要新数学的缺口。它不难，但也不是一行估计——它需要 \eqref{eq:poisson} 的远场分析，并可能要求 $W$ 的角向结构（例如角向平均为零）。在数据发布之前，这是 NS 一侧结论强度的实际限制之一。
+\begin{proposition}
+若光滑剖面 $(W,q)$ 满足 \eqref{eq:profile} 与 $\abs{W(s,y)}\le C_W(1+\abs{y})^{-1}$，则存在只依赖 $C_W$ 的 $C$ 使
+\[
+\abs{\nabla q(s,y)}\le C(1+\abs{y})^{-3}\qquad\text{对一切 }(s,y).
+\]
+\end{proposition}
+
+于是 \eqref{eq:extra} 中全部额外要求都从 (1.3) 推出，形式化的假设与论文的假设等价。这处疑似缺口不成立。
+
+ \begin{remark}[误判的由来]
+先前的估计把 $\partial_sW$ 与 $\tfrac12W+\tfrac12y\cdot\nabla W$ 分开处理，因而只看到 $O((1+\abs{y})^{-1})$。正确的做法是识别出三项的组合是 Euler 变量下的时间导数，其界由内部估计给出。这也解释了 Remark~1.2 中"requires no bound on the pressure"一句的作用：该估计控制的是 $\partial_tu$ 与 $D^2u$，而非单独控制压力。
+\end{remark}
 
 %=====================================================================
 \section{结论}
@@ -386,7 +382,7 @@ $(W\cdot\nabla)W$ & $O\bigl((1+\abs{y})^{-3}\bigr)$ \\
 \begin{enumerate}[label=(\arabic*)]
 \item 两篇论文的\textbf{命题层是忠实的}。Euler 抽样 $11/42$，零处语义不同；NS 未抽样，但其证书定义与附录 B.1 的表示一致。
 \item 两篇论文的\textbf{证明层与 Lean 存在分叉}。Euler 在 Cor.~8.3（BKM 判据对时钟引理），NS 在 $\R^3$ 主链（弱 $\to$ 光滑 $\to$ 爆破 对 弱 $\to$ 爆破）。分叉不是缺陷，但读者必须知道自己在读哪一个。
-\item NS 一侧有\textbf{一处真缺口}：压力梯度的衰减界，论文既未陈述也未推导（\S\ref{sec:gradq}）。
+\item NS 一侧没有数学缺口：压力梯度的衰减界由 Euler 变量下的内部估计推出（\S\ref{sec:gradq}），形式化的假设与论文 (1.3) 等价。
 \item NS 一侧有\textbf{一个不可消除的 $N$ 级}：证书数据未发布。在它升为 $C$ 级之前，"NS 被否定解决"的准确形式必须带上"在存在满足附录 B 条件的数据这一前提下"。
 \item 形式化的最大意外红利是\textbf{可读性}：它把论文中五处"存在某个绝对常数"具体化为可核对的数，并证明了两处同名常数是同一个。
 \end{enumerate}
@@ -394,7 +390,7 @@ $(W\cdot\nabla)W$ & $O\bigl((1+\abs{y})^{-3}\bigr)$ \\
 \subsection*{后续方向}
 
 \begin{enumerate}[label=(\roman*)]
-\item $\mathrm{P1}'$：\eqref{eq:poisson} 的远场估计或反例。这是唯一需要新数学处，也是一个可独立完成的小课题。
+\item 形式化 $\S\ref{sec:gradq}$ 的命题：在 Lean 中证明光滑剖面满足 $\abs{\nabla^jW}\le C(1+\abs{y})^{-1-j}$ 与 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$，使 \texttt{PeriodicSimilarityProfileExists} 与论文 (1.3) 等价。
 \item $G_2$：以本地 Lean~4.36.0 工具链重建 NS 包（需先取得 Mathlib 缓存）。
 \item $G_6$ 的收尾：Euler 的 $31$ 个未抽样节点中，\texttt{proposition\_5\_11}、\texttt{theorem\_5\_6}、\texttt{lemma\_5\_8}（\S5 合成）与 \texttt{proposition\_8\_1}、\texttt{proposition\_8\_4}（\S8 极限）风险最高。
 \item $G_1$：证书数据发布后，用 $128$ 位区间算术复算附录 B 的十五条条件。

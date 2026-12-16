@@ -57,3 +57,9 @@ out.txt
 err.txt
 out2.txt
 err2.txt
+
+# LaTeX »’÷æ”Î‘§¿¿
+paper/y*.txt
+slides/z*.txt
+slides/pv*/
+
