@@ -88,7 +88,7 @@
 \begin{frame}{命题 A：局部范数下界}
   \small
   \begin{block}{}
-    对 $p\in(3,6]$ 存在 $c_p>0$，使 $0<\tau\le\tau_0$ 时
+    对每个 $p\in(3,\infty]$ 存在 $c_p>0$，使 $0<\tau\le\tau_0$ 时
     \[
       \|u(t)\|_{L^p(B_{2\sqrt\tau})}\ge c_p\,\tau^{-\frac12+\frac{3}{2p}};
       \qquad\text{特别地}\qquad \|u(t)\|_{L^\infty}\ge c\,\tau^{-1/2}.
@@ -105,8 +105,8 @@
     \lesssim\tau^{\frac14-\frac{3}{2p}}\|\nabla e\|_2
     \le C\tau^{\kappa-\frac{3}{2p}}.
   \]
-  两者之比为 $\tau^{\kappa+\frac12-\frac3p}$。$p\in(3,6]$ 时 $\frac3p<1$，指数 $<\kappa-\frac12<0$，误差可忽略。
-  再由 $L^6$ 与球体积得 $L^\infty$ 下界。
+  两者之比为 $\tau^{\kappa+\frac12-\frac3p}$。$p>3$ 时 $3/p<1$，指数 $<\kappa-\frac12<0$，误差可忽略。
+  其中 $p>6$ 由 $L^6$ 下界与 Hölder 反推，$p=\infty$ 由球体积得到。
 \end{frame}
 
 %---------------------------------------------------------------
