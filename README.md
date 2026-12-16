@@ -56,8 +56,8 @@ Euler 的形式化含 42 个节点，对其中 11 个做了逐子句比对，未
 编译方式：
 
 ```bash
-cd paper  && xelatex trust_chain_audit.tex   # 需运行 2-3 次
-cd slides && xelatex talk.tex
+cd midterm\paper  && xelatex trust_chain_audit.tex   # 需运行 2-3 次
+cd midterm\slides && xelatex talk.tex
 ```
 
 ## Lean 环境
