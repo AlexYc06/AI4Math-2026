@@ -42,7 +42,7 @@
 
 \begin{abstract}
 \noindent
-2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $16$ 个，\emph{零处语义不同}，原先标为高风险的 $5$ 个合成与极限节点已全部比对；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数；（v）由 Theorem~1.1 的定量结论推出四条局部估计（局部 $L^p$ 与 $L^\infty$ 下界、能量与拟涡能的分布、谱截断、测度收敛），并列出九个新问题；（vi）与 Poulon 的极小爆破理论结合，说明 $s\in(\tfrac12,\tfrac32)$ 时极小爆破解无条件存在、模平移紧，并给出 $L^3$ 速率的归约与两个不可判定性命题。\\
+2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $16$ 个，\emph{零处语义不同}，原先标为高风险的 $5$ 个合成与极限节点已全部比对；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数；（v）由 Theorem~1.1 的定量结论推出四条局部估计（局部 $L^p$ 与 $L^\infty$ 下界、能量与拟涡能的分布、谱截断、测度收敛），并列出九个新问题；（vi）与 Poulon、Rusin--Šverák 的极小爆破理论结合，说明 $s\in(\tfrac12,\tfrac32)$ 时极小爆破解无条件存在、模平移紧，临界 $s=\tfrac12$ 时 $\Lambda$ 被取到；并给出 $L^3$ 速率的归约与两个不可判定性命题。\\
 \textbf{关键词}：形式化数学；信任链；Navier--Stokes 方程；Euler 方程；有限时间爆破；Lean~4
 \end{abstract}
 
@@ -484,7 +484,7 @@ $\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,d
 \item 假设最小化：\texttt{Challenge.lean} 中的强假设哪些真正被用到？
 \item 周期 $S$ 与旋转角 $\pi/19$ 能否连续变化？$S$ 是否有最小值？
 \item 旋转离散自相似（RDSS）剖面：论文的剖面已是 RDSS（旋转 $\pi/19$、周期 $S/2$）；开放的是允许的 $(R,\lambda)$ 范围，Pineau--Vicol 已排除极端情形。
-\item 临界阈值 $\Lambda=\inf\{\|u_0\|_{\dot H^{1/2}}:u_0\text{ 爆破}\}$ 是否为正、是否取到？极小元素是否 DSS？
+\item 临界阈值 $\Lambda$ 是否取到？极小元素是否 DSS？（取到性已由 Rusin--Šverák 与新定理得到，见 \S\ref{sec:big}；刻画仍开放。）
 \item $\tau^{1/2}\|u(t)\|_\infty$ 是否有上界（Type~I 于 $L^\infty$）？命题~\ref{prop:lp} 只给下界。
 \item 爆破时刻的弱极限 $u(1)$ 与 Leray--Hopf 延拓的唯一性？
 \item $\|u(t)\|_{L^3}$ 的发散速率？
@@ -513,7 +513,21 @@ Theorem~1.1 给出的 $u_0\in C_c^\infty(\R^3)$ 无散，$T_*(u_0)=1$。因 $u_0
 对每个 $s\in(\tfrac12,\tfrac32)$ 与每个有限 $T_*$，集合 $M_s(T_*)$ 非空、模平移紧，且其元素满足 \cite[Thm.~1.4]{poulon} 的一致爆破速率控制。
 \end{corollary}
 
-这不是新证明，而是把新定理用作假设 H 的验证；它把这一类条件结论变为无条件结论。注意 $s=\tfrac12$（临界 $\dot H^{1/2}$）不在 \cite{poulon} 的范围内。
+这不是新证明，而是把新定理用作假设 H 的验证；它把这一类条件结论变为无条件结论。
+
+\subsection{临界空间 $s=\tfrac12$：Rusin--Šverák}
+
+设 $\rho_{1/2}=\sup\{\rho>0:\norm{u_0}_{\dot H^{1/2}}<\rho\Rightarrow T_*(u_0)=+\infty\}$。Rusin--Šverák \cite{rusin} 证明：若存在 $\dot H^{1/2}$ 中的爆破初值，则极小爆破初值集
+\[
+M=\{u_0\in\dot H^{1/2}:T_*(u_0)<\infty,\ \norm{u_0}_{\dot H^{1/2}}=\rho_{1/2}\}
+\]
+非空，且模平移与伸缩紧。新定理的 $u_0\in C_c^\infty$ 属于 $\dot H^{1/2}$ 且爆破，故假设成立：
+
+\begin{corollary}\label{cor:critical}
+临界阈值 $\Lambda$ 被取到；极小爆破初值集 $M$ 非空，且模平移与伸缩紧。
+\end{corollary}
+
+Gallagher--Koch--Planchon \cite{gkp} 把 Rusin--Šverák 的结果推广到 $L^3$ 等临界空间；这些结论同样因新定理而变为无条件。仍开放的是极小元素的刻画（例如是否自相似），以及新定理给出的 $u_0$ 是否为极小初值。
 
 \subsection{$L^3$ 的发散速率}
 
@@ -612,7 +626,7 @@ Theorem~1.1 给出的 $u_0\in C_c^\infty(\R^3)$ 无散，$T_*(u_0)=1$。因 $u_0
 \item NS 一侧有\textbf{一个不可消除的 $N$ 级}：证书数据未发布。在它升为 $C$ 级之前，"NS 被否定解决"的准确形式必须带上"在存在满足附录 B 条件的数据这一前提下"。
 \item 形式化的最大意外红利是\textbf{可读性}：它把论文中五处"存在某个绝对常数"具体化为可核对的数，并证明了两处同名常数是同一个。
 \item 由定理的定量结论推出四条局部估计（命题~\ref{prop:lp}--\ref{prop:measure}）：奇点附近能量以 $\tau^{1/2}$ 趋于零、拟涡能以 $\tau^{-1/2}$ 发散、谱在 $\abs{\xi}\sim\tau^{-1/2}$ 处截断；并由此列出九个新问题。
-\item 与 Poulon 的极小爆破理论结合（\S\ref{sec:big}）：$s\in(\tfrac12,\tfrac32)$ 时极小爆破解无条件存在、模平移紧；$L^3$ 速率归约到剖面尾部；$L^\infty$ 与中间谱不能仅由 (1.6) 判定。
+\item 与 Poulon、Rusin--Šverák 的极小爆破理论结合（\S\ref{sec:big}）：$s\in(\tfrac12,\tfrac32)$ 时极小爆破解无条件存在、模平移紧；临界 $s=\tfrac12$ 时 $\Lambda$ 被取到；$L^3$ 速率归约到剖面尾部；$L^\infty$ 与中间谱不能仅由 (1.6) 判定。
 \end{enumerate}
 
 \subsection*{后续方向}
@@ -641,6 +655,8 @@ Theorem~1.1 给出的 $u_0\in C_c^\infty(\R^3)$ 无散，$T_*(u_0)=1$。因 $u_0
 \bibitem{poulon} E.~Poulon, \emph{About the behavior of regular Navier--Stokes solutions near the blow up}, Bull. Soc. Math. France \textbf{146} (2018), 355--390.
 \bibitem{pv} B.~Pineau, V.~Vicol, \emph{On rotated backwards self-similar solutions of the incompressible 3D Navier--Stokes equations}, arXiv:2607.09619, 2026.
 \bibitem{cdp} A.~Cheskidov, M.~Dai, S.~Palasek, \emph{Instantaneous Type I blow-up and non-uniqueness of smooth solutions of the Navier--Stokes equations}, arXiv:2511.09556, 2025.
+\bibitem{rusin} W.~Rusin, V.~Šverák, \emph{Minimal initial data for potential Navier--Stokes singularities}, J. Funct. Anal. \textbf{260} (2011), 879--891.
+\bibitem{gkp} I.~Gallagher, G.~S.~Koch, F.~Planchon, \emph{A profile decomposition approach to the $L^\infty_tL^3_x$ Navier--Stokes regularity criterion}, Math. Ann. \textbf{355} (2013), 1527--1559.
 \end{thebibliography}
 
 \appendix
