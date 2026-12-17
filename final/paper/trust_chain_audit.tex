@@ -1,4 +1,4 @@
-﻿% !TeX program = xelatex
+% !TeX program = xelatex
 \documentclass[11pt,a4paper]{ctexart}
 
 \usepackage{amsmath,amssymb,amsthm,mathtools}
@@ -411,10 +411,10 @@ c\tau^{-1/4}\le\|\nabla u(t)\|_{L^2}\le C\tau^{-1/4},\qquad
 $W(s,\cdot)\not\equiv0$ 且光滑，故 $\|W\|_{L^p(B_2)}\ge c>0$。对误差，由 Hölder 与 Sobolev，
 \[
 \|e\|_{L^p(B_{2\sqrt\tau})}\le |B|^{\frac16-\frac1p}\|e\|_{L^6}
-\le C\tau^{\frac14-\frac{3}{2p}}\|\nabla e\|_{L^2}
-\le C\tau^{\kappa-\frac{3}{2p}}.
+\le C\tau^{\frac{3}{2p}-\frac14}\|\nabla e\|_{L^2}
+\le C\tau^{\kappa+\frac{3}{2p}-\frac12}.
 \]
-两者之比为 $\tau^{\kappa+\frac12-\frac3p}$；$p\in(3,6]$ 时 $\frac3p<1$，指数 $<\kappa-\frac12<0$，故比值趋于 $0$，得 $p\in(3,6]$ 的结论。$p>6$ 时由 $L^6$ 下界与 Hölder 反推：$\|u\|_{L^p(B)}\ge\abs{B}^{1/p-1/6}\|u\|_{L^6(B)}\gtrsim\tau^{\frac{3}{2p}-\frac14}\tau^{-\frac14}=\tau^{-\frac12+\frac{3}{2p}}$；$p=\infty$ 时 $\|u\|_\infty\ge\abs{B}^{-1/6}\|u\|_{L^6(B)}\gtrsim\tau^{-1/2}$。
+两者之比为 $\tau^\kappa$，由 $\kappa>0$ 趋于 $0$，得 $p\in(3,6]$ 的结论。$p>6$ 时由 $L^6$ 下界与 Hölder 反推：$\|u\|_{L^p(B)}\ge\abs{B}^{1/p-1/6}\|u\|_{L^6(B)}\gtrsim\tau^{\frac{3}{2p}-\frac14}\tau^{-\frac14}=\tau^{-\frac12+\frac{3}{2p}}$；$p=\infty$ 时 $\|u\|_\infty\ge\abs{B}^{-1/6}\|u\|_{L^6(B)}\gtrsim\tau^{-1/2}$。
 \end{proof}
 
 \begin{proposition}[能量不集中、拟涡能集中]\label{prop:conc}
@@ -476,7 +476,7 @@ $\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,d
 存在有限维 $E\subset C^\infty_{c,\mathrm{div}}$ 与 $\varepsilon_0>0$，使每个 $\|w_0-W(0,\cdot)\|_{\dot H^1}\le\varepsilon_0$ 的无散 $w_0$ 都能写成 $w_0+\gamma$（$\gamma\in E$）并成为满足 \eqref{eq:quant} 的解的初值。故时间 $1$ 爆破的光滑紧支撑初值集 $\mathcal B$ 包含 $B_{\varepsilon_0}(W(0,\cdot))+E$。
 \end{proposition}
 
-上述几条不等式的推导只用缩放、Sobolev/Hölder 与三角不等式，可称为\textbf{剖面比较原理}：把「$\dot H^1$ 收敛到自相似场」提升为局部 $L^p$、局部能量与局部拟涡能的定量读数。使误差可忽略的条件是命题~\ref{prop:lp} 中的 $\kappa+\frac12-\frac3p<0$，这要求 $p>3$。命题~\ref{prop:spec} 的谱截断则只用光滑性，不用方程。
+上述几条不等式的推导只用缩放、Sobolev/Hölder 与三角不等式，可称为\textbf{剖面比较原理}。其中命题~\ref{prop:lp} 的缩放步骤已在 Lean~4 中形式化并通过编译检查（见仓库 \texttt{final/lean/Scaling.lean}）：把「$\dot H^1$ 收敛到自相似场」提升为局部 $L^p$、局部能量与局部拟涡能的定量读数。使误差可忽略的条件是命题~\ref{prop:lp} 中的 $\kappa+\frac12-\frac3p<0$，这要求 $p>3$。命题~\ref{prop:spec} 的谱截断则只用光滑性，不用方程。
 
 \subsection{新的问题}
 
