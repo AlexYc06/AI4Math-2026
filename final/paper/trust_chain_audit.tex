@@ -42,7 +42,7 @@
 
 \begin{abstract}
 \noindent
-2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $16$ 个，\emph{零处语义不同}，原先标为高风险的 $5$ 个合成与极限节点已全部比对；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数；（v）由 Theorem~1.1 的定量结论推出三条局部估计（局部 $L^p$ 与 $L^\infty$ 下界、能量与拟涡能的分布、谱截断），并列出九个新问题。\\
+2026 年 11 月，三维无外力 Euler 方程与 Navier--Stokes 方程的有限时间爆破被宣布，并各自配有 Lean~4 形式化。本文不评价这些结论的新闻价值，而回答一个可操作的问题：\emph{这两个结论当前各自建立在什么之上}。我们把"机器已验证"这一笼统说法分解为一条五段式信任链，据此登记九条缺口（记为 $G_1$--$G_9$），并给出四条判定等级（机器验证 $M$、计算验证 $C$、需人审读 $R$、无证据 $N$）。主要结果：（i）Euler 一侧的 $42$ 个形式化节点抽样 $16$ 个，\emph{零处语义不同}，原先标为高风险的 $5$ 个合成与极限节点已全部比对；（ii）NS 一侧原有一条疑似缺口——形式化要求的压力梯度衰减 $\abs{\nabla q}\le C(1+\abs{y})^{-3}$ 看似不能由论文假设推出；经重算，它由 Euler 变量下的内部估计给出，缺口关闭，形式化的假设与论文等价；（iii）两篇论文的\emph{证明层}均与其 Lean 版本存在分叉，故读者须知道自己在读哪一个；（iv）形式化的意外红利是可读性——它把论文中五处"存在某个绝对常数"具体化为可核对的数；（v）由 Theorem~1.1 的定量结论推出四条局部估计（局部 $L^p$ 与 $L^\infty$ 下界、能量与拟涡能的分布、谱截断、测度收敛），并列出九个新问题；（vi）与 Poulon 的极小爆破理论结合，说明 $s\in(\tfrac12,\tfrac32)$ 时极小爆破解无条件存在、模平移紧，并给出 $L^3$ 速率的归约与两个不可判定性命题。\\
 \textbf{关键词}：形式化数学；信任链；Navier--Stokes 方程；Euler 方程；有限时间爆破；Lean~4
 \end{abstract}
 
@@ -483,7 +483,7 @@ $\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,d
 \begin{enumerate}[label=(Q\arabic*)]
 \item 假设最小化：\texttt{Challenge.lean} 中的强假设哪些真正被用到？
 \item 周期 $S$ 与旋转角 $2\pi/19$ 能否连续变化？$S$ 是否有最小值？
-\item 旋转离散自相似（RDSS）剖面是否存在？Pineau--Vicol 只在极端旋转与 $\lambda$ 接近 $1$ 时排除，中间区间开放。
+\item 旋转离散自相似（RDSS）剖面：论文的剖面已是 RDSS（旋转 $2\pi/19$、周期 $S/2$）；开放的是允许的 $(R,\lambda)$ 范围，Pineau--Vicol 已排除极端情形。
 \item 临界阈值 $\Lambda=\inf\{\|u_0\|_{\dot H^{1/2}}:u_0\text{ 爆破}\}$ 是否为正、是否取到？极小元素是否 DSS？
 \item $\tau^{1/2}\|u(t)\|_\infty$ 是否有上界（Type~I 于 $L^\infty$）？命题~\ref{prop:lp} 只给下界。
 \item 爆破时刻的弱极限 $u(1)$ 与 Leray--Hopf 延拓的唯一性？
@@ -493,6 +493,115 @@ $\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,d
 \end{enumerate}
 
 %=====================================================================
+%=====================================================================
+\section{对四个实质问题的部分结果}\label{sec:big}
+%=====================================================================
+
+本节把 Theorem~1.1 当作输入，对四个问题给出部分结果；这些问题在 \S\ref{sec:new} 中列出。与 \S\ref{sec:new} 中由缩放得到的初等推论不同，这里的结果要么与现有文献结合，要么说明给定信息不足以判定问题。
+
+\subsection{极小爆破解：一个条件假设被验证}
+
+Poulon \cite{poulon} 对 $s\in(\tfrac12,\tfrac32)$ 定义临界量
+\[
+A_s^\sigma=\inf\{\,T_*(u_0)\norm{u_0}_{\dot H^s}^{\sigma}\,\},
+\]
+并在假设 H（存在无散 $u_0\in\dot H^s$ 使 $T_*(u_0)<\infty$）下证明：对任意有限 $T_*$，极小爆破初值集 $M_s(T_*)$ 非空且模平移紧（[Poulon, Thm.~1.3]），极小爆破解有一致的爆破速率控制（[Poulon, Thm.~1.4]）。
+
+Theorem~1.1 给出的 $u_0\in C_c^\infty(\R^3)$ 无散，$T_*(u_0)=1$。因 $u_0\in\dot H^s$ 对所有 $s>0$ 成立，假设 H 对每个 $s\in(\tfrac12,\tfrac32)$ 成立。于是：
+
+\begin{corollary}\label{cor:minimal}
+对每个 $s\in(\tfrac12,\tfrac32)$ 与每个有限 $T_*$，集合 $M_s(T_*)$ 非空、模平移紧，且其元素满足 \cite[Thm.~1.4]{poulon} 的一致爆破速率控制。
+\end{corollary}
+
+这不是新证明，而是把新定理用作假设 H 的验证；它把这一类条件结论变为无条件结论。注意 $s=\tfrac12$（临界 $\dot H^{1/2}$）不在 \cite{poulon} 的范围内。
+
+\subsection{$L^3$ 的发散速率}
+
+\begin{proposition}\label{prop:L3}
+设 $0<\tau<1$，$R>0$，则
+\[
+\norm{u(t)}_{L^3(\R^3)}\ \ge\ \Bigl(\int_{B(0,R/\sqrt\tau)}\abs{W(s,y)}^3\,dy\Bigr)^{1/3}-C R^{1/2}\tau^{\kappa-1/4}.
+\]
+\end{proposition}
+
+\begin{proof}
+由三角不等式与缩放，
+\[
+\norm{u(t)}_{L^3}\ge\norm{u(t)}_{L^3(B_R)}\ge\norm{u^*_1}_{L^3(B_R)}-\norm{e}_{L^3(B_R)}.
+\]
+换元 $y=x/\sqrt\tau$ 给出
+\[
+\norm{u^*_1}^3_{L^3(B_R)}=\int_{B(0,R/\sqrt\tau)}\abs{W(s,y)}^3\,dy .
+\]
+由 Hölder 与 Sobolev，
+\[
+\norm{e}_{L^3(B_R)}\le \abs{B_R}^{1/6}\norm{e}_{L^6(B_R)}
+\le C R^{1/2}\norm{\nabla e}_{L^2}\le C R^{1/2}\tau^{\kappa-1/4}. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:L3rate}
+若存在 $c>0$、$R_0$ 使 $\abs{W(s,y)}\ge c\abs{y}^{-1}$ 对所有 $\abs{y}\ge R_0$ 成立（一致于 $s$），则存在 $c'>0$ 使
+\[
+\norm{u(t)}_{L^3}\ge c'(\log(1/\tau))^{1/3}
+\]
+对充分小的 $\tau$ 成立。
+\end{corollary}
+
+\begin{proof}
+取 $R=A\tau^{1/2-2\kappa}$。则 $R/\sqrt\tau=A\tau^{-2\kappa}\to\infty$，而
+\[
+\Bigl(\int_{\abs{y}\ge R/\sqrt\tau}\abs{W}^3\Bigr)^{1/3}
+\gtrsim \Bigl(\int_{R/\sqrt\tau\le\abs{y}\le 2R/\sqrt\tau}\abs{y}^{-3}\,dy\Bigr)^{1/3}
+\gtrsim (\log(1/\tau))^{1/3}.
+\]
+误差项不超过 $C R^{1/2}\tau^{\kappa-1/4}=C A^{1/2}$；取 $A$ 充分小即可。
+\end{proof}
+
+\begin{remark}
+论文只给出 $\abs{W}\le C(1+\abs{y})^{-1}$（上界）。若 $W$ 衰减更快（如 $W\in L^3$），命题~\ref{prop:L3} 只给出常数，$\norm{u}_{L^3}$ 的增长完全来自远场。因此问题 Q7 的速率等价于剖面尾部的下界问题。
+\end{remark}
+
+\subsection{$L^\infty$ 与中间谱：给定 (1.6) 不能判定}
+
+\begin{proposition}\label{prop:spike}
+对任意 $\tau\in(0,1)$ 与任意 $M>0$，存在光滑紧支函数 $e$ 使
+\[
+\norm{\nabla e}_{L^2}\le\tau^{\kappa-1/4},\qquad \norm{e}_{L^\infty}\ge M.
+\]
+\end{proposition}
+\begin{proof}
+取 $e_M(x)=M\phi(x/\delta)$，$\phi$ 为固定光滑紧支函数，$\delta$ 充分小；三维中 $\norm{\nabla e_M}_2^2\lesssim M^2\delta$。取 $\delta\le M^{-2}\tau^{2\kappa-1/2}$ 即可。
+\end{proof}
+
+\begin{proposition}\label{prop:midfreq}
+对任意固定 $\xi_0\ne0$ 与任意 $\alpha\le c\tau^{\kappa-1/4}$，存在 $e$ 满足 (1.6) 型梯度界且 $\abs{\hat e(\xi_0)}\gtrsim\alpha$。
+\end{proposition}
+\begin{proof}
+取 $e(x)=\alpha\psi(x)\cos(\xi_0\cdot x)$，$\psi$ 固定光滑紧支函数。则 $\norm{\nabla e}_{L^2}\lesssim\alpha(1+\abs{\xi_0})$，取 $\alpha$ 为 $\tau^{\kappa-1/4}$ 的固定倍数即可；$\hat e(\xi_0)$ 的主项来自 $\hat\psi(0)$。
+\end{proof}
+
+由命题~\ref{prop:spike}、\ref{prop:midfreq}，仅由 (1.6)（即 $\dot H^1$ 稳定性）不能推出 $\norm{u}_\infty\lesssim\tau^{-1/2}$，也不能决定中间频率的能谱；这两问需要真解的方程结构或远场信息。
+
+\subsection{周期与对称}
+
+\begin{lemma}\label{lem:scaling}
+设 $(W,q)$ 解 (1.2)。若 $\tilde W(s,y)=aW(bs,cy)$（$a,b,c>0$）也解同一方程，则 $a=b=c=1$。
+\end{lemma}
+\begin{proof}
+比较各项系数：$\partial_s$ 为 $b$，$y\cdot\nabla$ 为 $c$，$\Delta$ 为 $c^2$，$(W\cdot\nabla)W$ 为 $ac$，$\nabla q$ 为 $c^2$。要求与 (1.2) 相同，得 $b=c=1$、$ac=1$，故 $a=1$。
+\end{proof}
+
+因此周期 $S$ 不能归一化；它是内蕴参数。
+
+\begin{remark}
+问题 Q3 由论文自身解决：证书的剖面在旋转 $2\pi/19$ 与半周期平移下不变（见论文 \S1.1），且论文指出 $u^*_T$ 同时是 backward DSS 与 backward RDSS 解。开放的是允许的 $(R,\lambda)$ 范围；Pineau--Vicol \cite{pv} 排除了极端参数。
+\end{remark}
+
+\subsection{其余问题}
+
+问题 Q1（假设最小化）属 Lean 项目；Q6（弱极限与延拓的唯一性）与 Q9（Type~II）均未知。Cheskidov--Dai--Palasek \cite{cdp} 构造了 $L^\infty$ 的 Type~I 爆破并给出非唯一性，但 Alpöge--Buckmaster 解在 $\dot H^1$ 中是 Type~I；$L^\infty$ 上界是否成立仍由命题~\ref{prop:spike} 说明不能仅由 (1.6) 得到。临界阈值 $\Lambda$ 的正性来自 Kato 小数据理论，有限性来自 Theorem~1.1，是否取到仍开放。
+
 \section{结论}
 %=====================================================================
 
@@ -503,6 +612,7 @@ $\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,d
 \item NS 一侧有\textbf{一个不可消除的 $N$ 级}：证书数据未发布。在它升为 $C$ 级之前，"NS 被否定解决"的准确形式必须带上"在存在满足附录 B 条件的数据这一前提下"。
 \item 形式化的最大意外红利是\textbf{可读性}：它把论文中五处"存在某个绝对常数"具体化为可核对的数，并证明了两处同名常数是同一个。
 \item 由定理的定量结论推出四条局部估计（命题~\ref{prop:lp}--\ref{prop:measure}）：奇点附近能量以 $\tau^{1/2}$ 趋于零、拟涡能以 $\tau^{-1/2}$ 发散、谱在 $\abs{\xi}\sim\tau^{-1/2}$ 处截断；并由此列出九个新问题。
+\item 与 Poulon 的极小爆破理论结合（\S\ref{sec:big}）：$s\in(\tfrac12,\tfrac32)$ 时极小爆破解无条件存在、模平移紧；$L^3$ 速率归约到剖面尾部；$L^\infty$ 与中间谱不能仅由 (1.6) 判定。
 \end{enumerate}
 
 \subsection*{后续方向}
@@ -528,6 +638,9 @@ $\int\tau^{1/2}\abs{\nabla u^*}^2\phi(y)\,dy=\int\abs{\nabla W(s,y)}^2\phi(y)\,d
 \bibitem{sutherland} A.~Sutherland, \emph{Verification files for the Lean proof of the Riemann hypothesis}, \url{https://math.mit.edu/~drew/grh/}, 2026.
 \bibitem{tao} T.~Tao, \emph{Unforced Euler singularity, unforced Navier--Stokes singularity, and the Generalized Riemann Hypothesis}, blog, 20 Nov.~2026.
 \bibitem{leiden} \emph{Leiden Declaration on Artificial Intelligence and Mathematics}, 2 June 2026; \url{https://leidendeclaration.ai/}.
+\bibitem{poulon} E.~Poulon, \emph{About the behavior of regular Navier--Stokes solutions near the blow up}, Bull. Soc. Math. France \textbf{146} (2018), 355--390.
+\bibitem{pv} B.~Pineau, V.~Vicol, \emph{On rotated backwards self-similar solutions of the incompressible 3D Navier--Stokes equations}, arXiv:2607.09619, 2026.
+\bibitem{cdp} A.~Cheskidov, M.~Dai, S.~Palasek, \emph{Instantaneous Type I blow-up and non-uniqueness of smooth solutions of the Navier--Stokes equations}, arXiv:2511.09556, 2025.
 \end{thebibliography}
 
 \appendix
