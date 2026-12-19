@@ -15,8 +15,13 @@
 \newcommand{\key}[1]{{\color{focus}\bfseries #1}}
 \newcommand{\src}[1]{\par\vfill{\scriptsize\color{black!70}#1}\par}
 \newcommand{\dd}{\,\mathrm dx}
-\title{三维 Navier--Stokes 爆破的临界范数}
-\subtitle{一个环带如何给出对数增长系数？}
+\newcommand{\topic}[2]{\par\key{#1}\enspace #2\par}
+\newcommand{\gap}{\par\vspace{3.5mm}}
+\newcommand{\one}{\textcolor{focus}{问题一}\quad}
+\newcommand{\two}{\textcolor{focus}{问题二}\quad}
+\newcommand{\three}{\textcolor{focus}{问题三}\quad}
+\title{三维流体方程的有限时间爆破}
+\subtitle{奇点附近的能量、临界范数的增长与最小周期}
 \author{《人工智能与数学》期末报告}
 \date{2026 年 12 月}
 \begin{document}
@@ -24,293 +29,244 @@
 \titlepage
 \end{frame}
 
-\begin{frame}{旧稿里，一个环带算出了多少？}
-在三维空间，若速度按 $1/|x|$ 衰减，三次积分在半径加倍时增加多少？
-\[
- \int_{r<|x|<2r}|x|^{-3}\dd
- =4\pi\int_r^{2r}\frac{\mathrm d\rho}{\rho}
- =\alert{4\pi\log 2}.
-\]
-\begin{block}{重算后发现，单个环带的贡献与半径无关}
-旧稿把这一步写成随时间发散。真正增长的是可叠加的环带数。
+\begin{frame}{研究背景\quad 无外力流体方程的有限时间爆破}
+Euler 方程描述理想无黏流体。Navier--Stokes 方程（简称 NS）还考虑黏性引起的扩散。两者都描述速度场 $u(t,x)$ 随时间的变化。
+\gap
+\begin{block}{有限时间爆破}
+从光滑的初始速度出发，解在某个有限时刻失去光滑性。即使速度保持有界，它的空间导数也可能发散。
 \end{block}
+\gap
+\topic{中期}{核对两篇预印本的数学陈述、Lean 形式化证明和计算证据。}
 \medskip
-真实剖面有方向变化，某些方向甚至可以为零。还能找到贡献相同的一组环带吗？
-\src{中期核对 Euler 与 NS 的论文和 Lean 接口。期末让 AI 逐式复查旧稿的 Q7，再据此提出新问题。}
+\topic{期末}{在预印本给出的条件下，研究爆破时速度场的定量性质。}
+\src{研究对象为 Alpöge、Buckmaster 等人的两篇 2026 年 11 月预印本，文献见第 15 页。}
 \end{frame}
 
-\begin{frame}{已知条件与研究对象}
-\small
-全空间、无外力、黏性系数为 $1$，爆破时刻归一为 $1$。记
+\begin{frame}{研究问题的来源与价值}
+研究方向由我选定。前期项目已关注终值和增长速率。本轮 AI 在阅读旧稿与文献后，自主提出了系数估计和周期识别等具体问题。
+\gap
+\topic{一\quad 奇点附近的能量}{比较两类解在小球内的能量，判断速度或导数发散时，能量是否也集中到一点。}
+\gap
+\topic{二\quad 临界范数的增长}{在已有增长量级的基础上求出系数，给出可用数值数据检验的预测。}
+\gap
+\topic{三\quad 最小周期的识别}{分析旋转对观测的影响，避免将观测值的周期误认为速度场的最小周期。}
+\src{来源见项目笔记 23--25。这里区分项目内的提问过程与文献中的既有成果。}
+\end{frame}
+
+\begin{frame}{共同假设\quad 爆破附近的速度分布}
+把 NS 爆破时刻定为 $1$。令 $\delta=\sqrt{1-t}$。把半径为 $\delta$ 的小球放大到单位球，同时将速度乘以 $\delta$。
 \[
- \delta=\sqrt{1-t},\qquad s=\log\frac1{1-t},\qquad
- \underbrace{u_\delta}_{\text{有限能量解}}
- =\underbrace{\delta^{-1}W(s,x/\delta)}_{\text{剖面解 }U_\delta}+e_\delta .
+ y=\frac{x}{\delta},\qquad s=\log\frac{1}{1-t},\qquad
+ \delta\,u(t,\delta y)=\underbrace{W(s,y)}_{\text{参考速度分布}}+
+ \underbrace{\eta(s,y)}_{\text{缩放后的误差}} .
 \]
-剖面每隔 $S$ 重复一次，允许整体旋转。空间缩小的倍率为 $\lambda=e^{S/2}$。
-\begin{block}{沿用全空间构造的定量输入}
+\topic{剖面}{指缩放后的参考速度分布 $W$。它在对数时间 $s$ 中每隔 $S$ 重复一次，这种性质称为离散自相似。}
+\gap
+\topic{假设}{有限能量解 $u$ 和由剖面还原的速度场都满足 NS 方程。误差 $\eta$ 的空间梯度的平方积分随 $\delta$ 的某个正次幂趋于零。}
+\src{采用全空间构造。研究报告第 2 节列出完整的衰减和误差假设。剖面存在所需的数值证书尚未独立复算。}
+\end{frame}
+
+\begin{frame}{\one 速度在爆破时刻的极限}
+\topic{困难}{即使速度在原点附近无界，整体的平方积分仍可能有限。需要先确定速度在爆破时刻是否有极限。}
+\gap
+\topic{方法}{用 NS 方程估计两个时刻的速度差。当观察尺度依次减半，速度差的上界构成收敛的几何级数。}
+\gap
+\begin{block}{全空间 NS 解有强 $L^2$ 终值 $u_T$}
 \[
- \|\nabla u_\delta\|_2\asymp\delta^{-1/2},\qquad
- \|\nabla e_\delta\|_2\lesssim\delta^{-1/2+\alpha},\qquad
- 0<\alpha=2\kappa<1/2 .
+ \lim_{t\uparrow1}\int_{\R^3}|u(t,x)-u_T(x)|^2\dd=0 .
 \]
+这一定义允许个别位置的速度发散，也使终时局部能量有了确定的含义。
 \end{block}
-两者都满足 NS 的时间积分公式。剖面存在性依赖上游证书，本项目未独立复算。
-\src{Alpöge--Buckmaster，预印本定理 1.1、命题 2.1 和 4.1。下标 $\delta$ 表示在 $1-\delta^2$ 时取值。}
+\src{研究报告引理 3.1、定理 4.1。左侧极限的存在不能保证奇点之后的延拓唯一。}
 \end{frame}
 
-\begin{frame}{研究目标是求出增长系数}
-Barker 和 Prange 在相应条件下已得到局部三次积分的对数级估计。
-
-\medskip
-\begin{block}{本次在上述假设下得到的全空间展开}
+\begin{frame}{\one 两类爆破解的小球能量}
+令 $B_r$ 是以原点为中心、半径为 $r$ 的球。用同一个量比较两类终值。
 \[
- \|u_\delta\|_3^3
- =\underbrace{\frac{M}{S}\,s}_{\text{线性增长}}
- +\underbrace{P(s)}_{\text{周期为 }S}
- +\underbrace{C_u}_{\text{依赖于解}}
- +O(\delta^\alpha).
+ \mathcal E(r)=\frac12\int_{B_r}|u_T(x)|^2\dd
 \]
-\end{block}
-\medskip
-每经过一个相似时间周期，三次积分增加约 $M$。\\[4pt]
-\key{目标是用一帧速度场测出 $M$。} 周期项可能是常数。
-\src{Barker--Prange，Theorem A、Corollary 1.1。本文的系数公式见研究报告定理 5.1。}
-\end{frame}
-
-\begin{frame}{如何得到终时的速度场？}
-\small
-$U_\delta$ 的远场可能没有有限能量。改为比较\key{同一解的两个时刻}。
-\[
- \|u_{\delta/2}-u_\delta\|_2+\|U_{\delta/2}-U_\delta\|_2\lesssim\delta^{1/2},
- \qquad
- \|e_{\delta/2}-e_\delta\|_2\lesssim\delta^{1/2+\alpha}.
-\]
-将尺度依次减半，右边是收敛的几何级数。
-\begin{block}{得到强 $L^2$ 终值 $u_T$ 和分解 $u_T=F+E$}
-\[
- \|U_\delta-F\|_2\lesssim\delta^{1/2},\qquad
- \|e_\delta-E\|_3\lesssim\delta^\alpha,\qquad
- \|E\|_{L^3(B_r)}\lesssim r^\alpha .
-\]
-\end{block}
-$F$ 是剖面的终值，$E$ 是误差的终值。单个 $F$ 或 $E$ 未必全局平方可积。
-\src{证明用 NS 时间积分公式、热核估计与插值。研究报告引理 3.1、定理 4.1。}
-\end{frame}
-
-\begin{frame}{完整的尺度周期给出相同的三次积分}
-终值继承离散缩放。若 $R$ 是正交变换，则
-\[
- F(x)=\lambda R F(\lambda R^{-1}x),\qquad \lambda=e^{S/2}.
-\]
-换成对数半径后，球面上的三次积分密度每隔 $\log\lambda$ 重复一次。
-\begin{block}{一个周期的质量}
-\[
- M=\int_{r<|x|<\lambda r}|F(x)|^3\dd>0
- \qquad \text{对每一个 }r>0\text{ 都相同。}
-\]
-\end{block}
-若 $F=0$，插值得到剖面解的 $L^3$ 范数一致有界，与正则性判据矛盾。
-\src{Escauriaza--Seregin--Šverák（2003）的强 $L^3_x$ 判据。研究报告第 4、5 节。}
-\end{frame}
-
-\begin{frame}{每多一个周期，就多一个环带}
-记 $J(s)=\int_{|x|<1}|U_\delta(x)|^3\dd$。把时间向前推一个周期，空间换元给出
-\[
- J(s+S)-J(s)
- =\int_{1<|x|<\lambda}|U_\delta(x)|^3\dd
- =\alert{M}+O(e^{-s}).
-\]
-在这个固定环带上，时间导数有界，离终时还剩 $e^{-s}$。
-\medskip
-\begin{block}{减去线性增长后，同一相位上的数列收敛}
-\[
- P(s)=\lim_{n\to\infty}\left[J(s+nS)-\left(n+\frac{s}{S}\right)M\right].
-\]
-\end{block}
-\src{研究报告第 4、5 节。Lean 的 phase\_offset 引理验证了几何误差的求和步骤。}
-\end{frame}
-
-\begin{frame}{有限能量解如何继承这个系数？}
-\small
-还需要排除一种可能，即误差在许多个环带上累积，改变斜率。
-
-\medskip
-在 $r<|x|<2r$ 上，剖面终值 $F$ 的 $L^3$ 范数有界，误差终值 $E$ 的至多为 $Cr^\alpha$。因此
-\[
- \int_{r<|x|<2r}\big|\,|F+E|^3-|F|^3\,\big|\dd\lesssim r^\alpha,
- \qquad \sum_{j\ge1}2^{-j\alpha}<\infty .
-\]
-\begin{block}{比较真解和剖面解}
-球内的三次积分差收敛。球外的真解在 $L^3$ 中收敛。两部分合起来给出
-\[
- \|u_\delta\|_3^3-J(s)=C_u+O(\delta^\alpha).
-\]
-\end{block}
-\src{研究报告定理 5.1。若只知缩放误差趋零，仍能保留斜率，见定理 7.2。}
-\end{frame}
-
-\begin{frame}{只测一帧，环带选在哪里？}
-取 $\delta\le r$，$\lambda r\le1$。已知周期时，估计 $M$ 的误差满足
-\[
- \left|\int_{r<|x|<\lambda r}|u_\delta|^3\dd-M\right|
- \lesssim
- \underbrace{(\delta/r)^2}_{\text{离核心太近}}
- +\underbrace{r^\alpha}_{\text{离核心太远}} .
-\]
-\begin{block}{平衡两项误差}
-理想分辨率下可取 $r=\delta^{2/(2+\alpha)}$。网格直径 $h$ 和中心定位误差 $|z|$ 都应远小于 $r$。
-\end{block}
-\medskip
-若周期未知，改用许多层的总积分除以两倍的对数宽度来估计斜率。
-\src{研究报告命题 8.1。这里估计的是积分，噪声模型和网格平均的误差另见正文。}
-\end{frame}
-
-\begin{frame}{无散旋流实验中的取样偏差}
-\small
-\key{合成场，已知答案 $M=5.73420$。} 取 $\delta=2^{-j}$、$\lambda=2$、$\alpha=0.4$。\\
-表中各列均为同一帧里不同环带上的三次积分。
 \begin{center}
-\renewcommand{\arraystretch}{1.22}
-\begin{tabular}{rrrr}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
 \toprule
-$j$ & 贴近核心 $4\delta$ & 固定半径 $1/2$ & 平衡半径 $\delta^{5/6}$\\
+研究对象 & 估计依据 & 小球能量\\
 \midrule
-6  & 6.55043 & 10.00595 & 4.60567 \\
-18 & 5.09486 & 10.02486 & 5.61816 \\
-30 & 5.04721 & 10.02486 & 5.72675 \\
-36 & 5.04578 & 10.02486 & \textcolor{focus}{\bfseries 5.73234} \\
+Euler 构造 & 速度有界，球的体积正比于 $r^3$ & $\mathcal E(r)\le C r^3$\\
+NS 构造 & 剖面终值的缩放规律及误差界 & $c r\le\mathcal E(r)\le C r$\\
 \bottomrule
 \end{tabular}
 \end{center}
-最后一行，平衡半径的相对误差约为 $0.033\%$。另外两种取法仍有明显偏差。
-\src{数据来自 final/experiment/shells.csv，取相位 0。实验检验测量方法，未使用 NS 证书数据。}
-\end{frame}
-
-\begin{frame}{频率空间也能读出一个系数}
-\small
-考察随时间移动的频带 $K<|\xi|<\lambda K$，其中 $1\ll K\ll 1/\delta$。
-\[
- \left|\int_{K<|\xi|<\lambda K}|\xi|\,|\widehat u_\delta(\xi)|^2\,\mathrm d\xi-D\right|
- \lesssim (K\delta)^{1/2}+K^{-\alpha}.
-\]
-这里 $D>0$ 是把 $u_\delta$ 换成 $F$ 后的带积分，与 $K$ 无关。
-\begin{block}{两个可比较的预测}
-普通带能量的量级为 $K^{-1}$。加权后每个完整频带的贡献趋于 $D$，全谱满足
-\[
- \|u_\delta\|_{\dot H^{1/2}}^2=(D/S)s+O(1).
-\]
-\end{block}
-\src{研究报告定理 6.1。旧稿的单频点构造没有控制移动频带的积分。}
-\end{frame}
-
-\begin{frame}{方程排除了任意尖峰}
-\small
-单看一个时刻，$A\phi(x/h)$ 的峰值正比于 $A$，梯度 $L^2$ 范数却正比于 $A\sqrt h$。
-
 \medskip
-利用一段长度为 $\delta^2$ 的时间，热核两次平滑给出
-\[
- L^6\longrightarrow L^{12}\longrightarrow L^\infty,\qquad
- \left|\delta\|u_\delta\|_\infty-\|W(s)\|_\infty\right|\lesssim\delta^\alpha .
-\]
-\begin{block}{空间位置也可以确定}
-再用局部平滑定理，在原点附近得到
-\[
- |u_\delta(x)-U_\delta(x)|\lesssim(\delta+|x|)^{-1+\alpha}.
-\]
-远离原点的速度一致有界。这组假设下，唯一的终时奇点在原点。
-\end{block}
-\src{研究报告定理 3.2、7.1。空间估计使用 Barker--Prange 定理 5.1。}
+两者的小球能量都趋于零。NS 的小球能量衰减得更慢，球内平均能量密度随 $r$ 减小而发散。
+\src{研究报告第 9 节。$c,C$ 为正的常数。该比较只适用于所列两组假设。}
 \end{frame}
 
-\begin{frame}{Euler 与 NS 在小球内留下多少能量？}
-\small
-用同一个量观察终值，即 $B_r$ 内的速度平方积分。
+\begin{frame}{\two 临界范数与已有的增长估计}
+\topic{研究量}{对速度大小取三次方，再对全空间积分。}
+\[
+ I(t)=\int_{\R^3}|u(t,x)|^3\dd=\|u(t)\|_{L^3}^3 .
+\]
+\topic{临界的含义}{按 NS 的缩放规律，长度缩小为原来的 $1/a$，速度放大为 $a$ 倍。速度的三次方与体积的变化恰好抵消。}
+\gap
+\topic{已有结果}{Barker 和 Prange 在相应条件下给出局部三次积分的对数级估计。}
+\gap
+\topic{本项目}{对有限能量解，确定全空间积分 $I(t)$ 的增长系数和余项。}
+\src{Barker--Prange，定理 A 与推论 1.1。这里区分范数及其三次方。}
+\end{frame}
 
+\begin{frame}{\two 一个完整球壳的贡献}
+把剖面还原到原坐标，再令 $t$ 趋近爆破时刻，所得速度极限记为 $F$。
+对数时间增加一个周期 $S$，对应的空间倍率为 $\lambda=e^{S/2}$。
+\gap
+\begin{block}{外半径恰为内半径的 $\lambda$ 倍时，积分与起始半径无关}
+\[
+ M=\int_{r<|x|<\lambda r}|F(x)|^3\dd\qquad (r>0).
+\]
+这里内外半径分别为 $r$ 和 $\lambda r$，恰好相隔一个缩放周期。
+\end{block}
 \medskip
-\begin{tabular}{@{}p{.22\linewidth}p{.42\linewidth}p{.30\linewidth}@{}}
+令 $z=\log |x|$，计入体积因子并沿球面积分，所得密度以 $\log\lambda$ 为周期。任意完整周期的积分都相等。
+\src{研究报告第 4、5 节。$M>0$ 的证明还用到 Escauriaza--Seregin--Šverák 正则性判据。}
+\end{frame}
+
+\begin{frame}{\two 全空间三次积分的增长系数}
+\topic{方法}{由缩放换元，剖面解在单位球内的积分每个周期增加约 $M$。误差在半径逐次减半的各层上可求和，因此不会改变斜率。}
+\gap
+\begin{block}{有限能量解的增长公式}
+\[
+ I(t)=\frac{M}{S}s+P(s)+C_u+O(\delta^\alpha),
+ \qquad s=\log\frac1{1-t},\quad P(s+S)=P(s).
+\]
+$P$ 是有界周期函数，$C_u$ 是常数，最后一项以正幂速率趋于零。
+\end{block}
+\medskip
+\topic{意义}{趋近同一剖面的有限能量解具有相同的增长系数 $M/S$。若仅知缩放误差趋零，仍能确定该系数。}
+\src{研究报告定理 5.1、7.2。较弱的误差假设不保证余项有界。}
+\end{frame}
+
+\begin{frame}{\two 从单个时刻的数据估计系数}
+\small
+在速度数据中选取球壳估计 $M$。半径太小，剖面解尚未接近终值。半径太大，有限能量解与剖面解的差异较大。
+\[
+ \text{积分误差}\ \le C\left[(\delta/r)^2+r^\alpha\right].
+ \qquad \text{两项同阶时}\quad r=\delta^{2/(2+\alpha)} .
+\]
+\key{合成速度场的对照实验}\quad 取 $\alpha=0.4$，$\lambda=2$。解析值为 $5.73420$。
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}rrrr@{}}
 \toprule
-输入 & 终时性质 & 小球积分\\
+尺度 $\delta$ & $r=4\delta$ & $r=1/2$ & $r=\delta^{5/6}$\\
 \midrule
-Euler & 速度有界，原点涡量发散 & $\displaystyle O(r^3)$\\[6pt]
-NS & $u_T=F+E$，$F$ 有离散缩放 & $\displaystyle \asymp r$\\
+$2^{-6}$ & 6.55043 & 10.00595 & 4.60567\\
+$2^{-18}$ & 5.09486 & 10.02486 & 5.61816\\
+$2^{-36}$ & 5.04578 & 10.02486 & \textcolor{focus}{\bfseries 5.73234}\\
 \bottomrule
 \end{tabular}
-\medskip
-
-两个积分都趋于零，下降速度不同。NS 还有更精细的公式
-\[
- \int_{B_r}|u_T|^2\dd=r\,Q(\log r)+O(r^{1+\alpha}),
- \qquad 0<c\le Q\le C .
-\]
-\src{Euler 输入取自 Alpöge--Buckmaster--Coiculescu 定理 1.1。结论仅比较这两组输入，见报告第 9 节。}
+\end{center}
+在最小尺度上，按误差界选取半径的相对误差约为 $0.033\%$。
+\src{研究报告命题 8.1。数据来自 shells.csv 的相位 0。此实验只检验取样方法。}
 \end{frame}
 
-\begin{frame}{结论与尚待检验的问题}
-\begin{block}{一个周期的环带积分确定临界增长系数}
+\begin{frame}{\three 旋转对周期观测的影响}
+\topic{研究目标}{确定速度场在固定坐标系中原样重复的最短时间。}
+\gap
+在预印本规定的对称性下，经过 $S/2$，剖面相当于绕第三轴旋转 $\pi/19$。对中心球积分时，转动不改变速度的大小分布。
+\gap
+\begin{block}{增长系数保持不变，观测周期可能缩短}
 \[
- \|u_\delta\|_3^3=(M/S)s+P(s)+C_u+O(\delta^\alpha).
+ \frac{M/2}{S/2}=\frac{M}{S},
+ \qquad P(s+S/2)=P(s).
 \]
 \end{block}
 \medskip
-\key{数学结论}\quad 强终值、移动频带和峰值估计都用到了方程的时间演化。
+仅凭扣除增长趋势后的周期项，无法区分速度场原样重复和旋转后重复。
+\src{假定 NS 预印本第 4 页、注 7.3 的对称性成立。对增长余项的推论见研究报告第 11.1 节。}
+\end{frame}
 
+\begin{frame}{\three 保留速度方向的最小周期判据}
+\topic{方法}{保留各点的速度分量，按时间做 Fourier 分解。第 $k$ 次谐波指在候选周期 $S$ 内振荡 $k$ 次的分量。}
+\gap
+若实际周期为 $S/p$，其中 $p$ 是大于一的整数，那么只能出现编号为 $p$ 的倍数的谐波。
+\gap
+\begin{block}{排除较短周期的充分条件}
+若测得第 3 和第 5 次谐波的振幅均超过误差上界，则两项确实存在。由于 3 和 5 互素，$S$ 就是最小周期。
+\end{block}
 \medskip
-\key{验证范围}\quad Lean 检查缩放与误差引理，Python 检查合成场。上游证书和 PDE 推导仍需独立复核。
+\topic{进展}{已得到包含误差的判据。尚缺原剖面的时间谐波下界，最小周期仍未确定。}
+\src{研究报告命题 11.1。一般判据允许多个谐波共同提供证据，见第 17 页。}
+\end{frame}
 
-\medskip
-\key{下一问}\quad 若只给速度观测，能否识别最小周期？目前还不能排除 $P$ 是常数。
+\begin{frame}{AI 在研究中的作用与验证范围}
+\small
+\topic{提出问题}{在既定研究方向内，AI 对照旧稿与文献，将“增长有多快”细化为增长系数、观测误差和周期识别问题。}
+\gap
+\topic{修正论证}{旧稿从单个球壳推出对数发散。AI 复算发现}
+\[
+ \int_{r<|x|<2r}|x|^{-3}\dd=4\pi\log 2 .
+\]
+单层贡献固定。对数增长来自可以累加的层数，这促成了按周期计算增量的证明。
+\gap
+\topic{分步验证}{Lean 检查换元、几何求和和误差传递共四条引理。Python 检查合成数据上的取样偏差。方程估计仍须独立审阅。}
+\src{研究记录 25、26。未独立复算原预印本的数值证书，本文不作首创性认定。}
+\end{frame}
+
+\begin{frame}{研究结论与未决问题}
+\topic{一\quad 能量分布}{在所研究的两类解中，小球能量都趋于零。Euler 的上界为 $Cr^3$，NS 的能量与半径 $r$ 同阶。}
+\gap
+\topic{二\quad 增长系数}{有限能量 NS 解的速度三次积分以 $M/S$ 为对数增长系数。一个完整缩放周期的球壳积分决定 $M$。}
+\gap
+\topic{三\quad 周期识别}{旋转不变的观测可能只反映较短的周期。保留方向的时间谐波可在误差可控时排除较短周期。}
+\gap
+\begin{block}{仍待解决}
+给出原剖面时间谐波的严格下界，检验预印本中的周期是否已经最短。
+\end{block}
 \end{frame}
 
 \appendix
-\begin{frame}{答辩备用 \quad 时间增量的指数从哪里来？}
+\begin{frame}{答辩备用\quad 条件与文献依据}
 \small
-若 $\delta/2\le d\le\delta$，令 $h=\delta^2-d^2$。两条 NS 积分公式相减，非线性差为
+\topic{NS 假设}{在 $\R^3$ 上，令 $U(t,x)=\delta^{-1}W(s,x/\delta)$。两解满足 NS 时间积分公式及}
 \[
- (u\cdot\nabla)e+(e\cdot\nabla)U,\quad
- \|\cdot\|_{3/2}\lesssim\delta^{-1+\alpha}.
+ |\nabla^j U(t,x)|\le C(\delta+|x|)^{-1-j}\ (0\le j\le2),\qquad
+ \|\nabla (u-U)\|_2\le C\delta^{-1/2+\alpha}.
 \]
-热核从 $L^{3/2}$ 映到 $L^2$ 的代价是 $z^{-1/4}$。因此
-\[
- \|e_d-e_\delta\|_2
- \lesssim \sqrt h\,\delta^{-1/2+\alpha}
- +\delta^{-1+\alpha}\int_0^h z^{-1/4}\,\mathrm dz
- \lesssim \delta^{1/2+\alpha}.
-\]
-与 $L^6$ 界插值即得 $L^3$ 增量 $O(\delta^\alpha)$。
-\src{研究报告第 3、4 节。}
+$u$ 从光滑紧支初值出发，$\|\nabla u\|_2\asymp\delta^{-1/2}$，$0<\alpha<1/2$。
+\gap
+\href{https://github.com/tristanbuckmaster/navier-stokes}{\key{Alpöge--Buckmaster}}，NS 预印本定理 1.1、7.1 与注 7.3。\\[3pt]
+\href{https://github.com/mcoiculescu/EulerBlowupPublic}{\key{Alpöge--Buckmaster--Coiculescu}}，Euler 预印本定理 1.1。\\[3pt]
+\href{https://prange.perso.math.cnrs.fr/papers/quantconc.pdf}{\key{Barker--Prange}}，作者版定理 A、推论 1.1 与定理 5.1。\\[3pt]
+\href{https://doi.org/10.1070/RM2003v058n02ABEH000609}{\key{Escauriaza--Seregin--Šverák}}，$L^\infty_t L^3_x$ 正则性判据。
+\src{完整推导、文献链接与复算文件见 \href{https://github.com/AlexYc06/AI4Math-2026/tree/main/final}{github.com/AlexYc06/AI4Math-2026/tree/main/final}。}
 \end{frame}
 
-\begin{frame}{答辩备用 \quad 收敛很慢时还剩下什么？}
-\small
-令 $w(r)=\sup_{0<d\le r}d^{1/2}\|\nabla e_d\|_2$。只要求 $w(r)\to0$，仍有
+\begin{frame}{答辩备用\quad 空间频率上的对应结果}
+空间 Fourier 变换按波长分解速度场。空间频率 $|\xi|$ 越高，所对应的空间尺度越小。
+
+\medskip
+在 $1\ll K\ll1/\delta$ 的范围，取频率介于 $K$ 与 $\lambda K$ 之间的部分。
 \[
- \left|\|u_\delta\|_3^3-\frac{M}{S}s\right|
- \lesssim 1+\sum_{j=0}^{\lfloor\log_2(1/\delta)\rfloor}w(2^{-j})=o(s).
+ \left|\int_{K<|\xi|<\lambda K}|\xi|\,|\widehat u(t,\xi)|^2\,\mathrm d\xi-D\right|
+ \le C\left[(K\delta)^{1/2}+K^{-\alpha}\right].
 \]
-\begin{block}{斜率和有界余项需要区分}
-只要缩放误差趋零，它的逐层平均也趋零。若还知道这些误差可求和，就能把周期项和常数项保留下来。
+\begin{block}{频带能量的量级}
+当 $K\to\infty$ 且 $K\delta\to0$ 时，加权积分趋于正数 $D$。由于频带内权重与 $K$ 同阶，去掉权重后的带能量与 $1/K$ 同阶。
 \end{block}
-一个慢变的合成旋流可产生 $\log\log(1/\delta)$ 修正。它没有证明 NS 真解也会如此。
-\src{研究报告定理 7.2，证明使用三重求和。}
+\src{研究报告定理 6.1。这里是空间频率，第 12 页的周期判据使用时间频率。}
 \end{frame}
 
-\begin{frame}{答辩备用 \quad 文献与可复算文件}
+\begin{frame}{答辩备用\quad 最小周期的定量检验}
 \small
-\key{原始输入}\par
-\href{https://github.com/tristanbuckmaster/navier-stokes}{Alpöge--Buckmaster，NS 预印本与形式化仓库}，定理 1.1 和 7.1。\\
-\href{https://github.com/mcoiculescu/EulerBlowupPublic}{Alpöge--Buckmaster--Coiculescu，Euler 预印本}，定理 1.1。
-
+在归一化时间 $0\le\theta\le1$ 上，设 $A(\theta)$ 是 $W(S\theta)$ 的近似，整体误差不超过 $\varepsilon$。误差范数取空间梯度的时空平方积分的平方根。
+\[
+ Q_p A(\theta)=\frac1p\sum_{j=0}^{p-1}A(\theta+j/p).
+\]
+平均后只留下编号为 $p$ 的倍数的时间谐波。
+\begin{block}{对每个素数 $p$ 排除周期 $S/p$}
+若 $\inf_{p\text{ 为素数}}\|A-Q_p A\|>\varepsilon$，则 $S$ 为最小周期。只检验素数就够了，因为每个大于一的整数都有素因子。
+\end{block}
 \medskip
-\key{分析工具}\par
-\href{https://prange.perso.math.cnrs.fr/papers/quantconc.pdf}{Barker--Prange，Quantitative regularity for the Navier--Stokes equations via spatial concentration}，
-定理 A、推论 1.1、定理 5.1。\\
-\href{https://doi.org/10.1070/RM2003v058n02ABEH000609}{Escauriaza--Seregin--Šverák（2003）}，$L^\infty_tL^3_x$ 判据。
-
-\medskip
-\key{项目文件}\par
-\href{https://github.com/AlexYc06/AI4Math-2026/tree/main/final}{github.com/AlexYc06/AI4Math-2026/tree/main/final}\\
-\texttt{paper/} 为证明，\texttt{lean/} 为局部引理，\texttt{experiment/} 为实验与数据。
+只用前 $N$ 次谐波时，对 $p>N$，所有已测的非零频率都被平均消去，因而只需计算一个共同下界。
+\src{研究报告第 11.2--11.3 节。下界不足时不能判定是否存在较短周期。}
 \end{frame}
 \end{document}
