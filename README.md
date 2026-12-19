@@ -6,7 +6,11 @@
 
 **奇点附近的能量、临界范数的增长与最小周期。** 在三维无外力 NS 全空间解以给定速率靠近离散自相似剖面的条件下，我们推导两个临界范数的增长系数，给出单帧观测的误差界，比较 Euler 与 NS 终值的局部能量，并研究旋转对周期识别的影响。上游证书尚未由本项目复算，PDE 推导有待独立审阅。
 
-[期末总览](final/) · [演示文稿](final/slides/talk.pdf) · [讲稿](final/演讲稿.md) · [数学报告](final/paper/trust_chain_audit.pdf) · [研究日志 25](ns_euler_readability/25_期末研究_终值与增长系数.md) · [研究日志 26](ns_euler_readability/26_期末研究_最小周期的可辨识性.md) · [实验](final/experiment/) · [Lean](final/lean/)
+**期末论文**　[离散自相似 Navier–Stokes 爆破的临界范数渐近式](final/paper/trust_chain_audit.pdf) · [中文源码](final/paper/trust_chain_audit.tex)
+
+**English paper**　[Critical norm asymptotics near discretely self-similar Navier–Stokes blow-up](final/paper/trust_chain_audit_en.pdf) · [LaTeX source](final/paper/trust_chain_audit_en.tex)
+
+[期末总览](final/) · [演示文稿](final/slides/talk.pdf) · [讲稿](final/演讲稿.md) · [研究日志 25](ns_euler_readability/25_期末研究_终值与增长系数.md) · [研究日志 26](ns_euler_readability/26_期末研究_最小周期的可辨识性.md) · [实验](final/experiment/) · [Lean](final/lean/)
 
 ## 阶段一：问题调研
 

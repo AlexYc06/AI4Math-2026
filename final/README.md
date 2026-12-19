@@ -1,15 +1,22 @@
 # 期末研究｜奇点附近的能量、临界范数的增长与最小周期
 
-本轮更新于 2026-12-19。中期的 [Euler 与 NS 信任链审计](../midterm/) 继续保留，期末集中研究一个全空间条件问题。假定存在预印本给出的两类解及尺度估计，哪些量可以精确预测？
+本轮更新于 2026-12-19。中期的 [Euler 与 NS 信任链审计](../midterm/) 继续保留。期末论文研究三维全空间中趋近离散自相似剖面的有限能量解，求出两个临界积分的增长系数，并分析观测误差与周期识别。
 
 | 材料 | 用途 |
 |---|---|
+| [中文论文](paper/trust_chain_audit.pdf) · [LaTeX 源码](paper/trust_chain_audit.tex) | 离散自相似 Navier–Stokes 爆破的临界范数渐近式 |
+| [English paper](paper/trust_chain_audit_en.pdf) · [LaTeX source](paper/trust_chain_audit_en.tex) | Critical norm asymptotics near discretely self-similar Navier–Stokes blow-up |
 | [演示文稿](slides/talk.pdf) · [Beamer 源码](slides/talk.tex) | 14 页主讲，3 页答辩备用 |
 | [逐页讲稿](演讲稿.md) | 约 12 分钟，有时间分配和追问提示 |
-| [研究报告](paper/trust_chain_audit.pdf) · [TeX 源码](paper/trust_chain_audit.tex) | 15 页。第 11 节补充了最小周期的定量判据 |
 | [可复现实验](experiment/) | 无散旋流、12 组积分结果、三维网格观测工具 |
 | [Lean 4 验证](lean/) | 两个缩放引理、几何误差求和与立方误差传递 |
 | [研究日志](../ns_euler_readability/25_期末研究_终值与增长系数.md) | 问题、纠错、文献定位、证据边界与待做项 |
+
+## 论文导读
+
+中英文全文共用章节、定理、公式和表格编号。定理 2.1 汇总两个增长公式。第 3–6 节给出证明，第 7 节讨论没有指定收敛速率时仍然成立的结论。第 8–9 节研究单时刻观测和局部能量。命题 10.1 证明固定终时、中心与坐标后的渐近剖面唯一性，命题 11.1 给出检验最小周期的充分条件。第 12 节说明适用范围、未决问题和 AI 参与的工作。
+
+Both editions use the same numbering. Start with Theorem 2.1 for the main asymptotics and Theorem 7.2 for the weaker convergence assumption. Table 1 tests the sampling rule on a synthetic field. Propositions 10.1 and 11.1 distinguish uniqueness of the profile from identification of its least period.
 
 ## 主讲结构
 
@@ -58,12 +65,16 @@ $P_3$ 是有界周期函数，可能为常数。三次积分每隔一个周期�
 
 ## 复现
 
-在仓库根目录用 PowerShell 运行以下命令。排版沿用项目的 XeLaTeX、ctex 和 Windows 字体。Lean 环境另见上表。
+在仓库根目录用 PowerShell 运行以下命令。两版论文均用 XeLaTeX 和 TeX Gyre Pagella 字体，中文版另需 ctex 和 Windows 中文字体。Lean 环境另见上表。
+
+The English edition builds independently with XeLaTeX and TeX Gyre Pagella. Run the English command twice from `final/paper` to resolve references.
 
 ```powershell
 Push-Location final/paper
 xelatex -halt-on-error trust_chain_audit.tex
 xelatex -halt-on-error trust_chain_audit.tex
+xelatex -halt-on-error trust_chain_audit_en.tex
+xelatex -halt-on-error trust_chain_audit_en.tex
 Pop-Location
 Push-Location final/slides
 xelatex -halt-on-error talk.tex

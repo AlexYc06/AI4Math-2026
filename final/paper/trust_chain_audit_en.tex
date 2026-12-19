@@ -1,0 +1,603 @@
+% !TeX program = xelatex
+% Compile twice from this directory with XeLaTeX.
+\documentclass[a4paper,11pt]{article}
+\usepackage[english]{babel}
+\usepackage{amsmath,amsthm,mathtools,booktabs,needspace}
+\usepackage{fontspec,unicode-math}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setmathfont{texgyrepagella-math.otf}
+\usepackage[inner=26mm,outer=26mm,top=25mm,bottom=24mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{19374E}
+\definecolor{link}{HTML}{125571}
+\usepackage[unicode,colorlinks,linkcolor=link,citecolor=link,urlcolor=link,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Critical norm asymptotics near discretely self-similar Navier–Stokes blow-up},pdfauthor={AI4Math 2026}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Critical norm asymptotics near discretely self-similar blow-up}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .7ex minus .4ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .5ex minus .3ex}{.7ex}
+\setlength{\parindent}{1.35em}\linespread{1.035}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{1.8pt plus .5pt}
+\clubpenalty=8000 \widowpenalty=8000 \displaywidowpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[1]
+\numberwithin{equation}{section}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{Proof}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\HH}{\dot H^{1/2}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\,\mathrm dx}
+\newcommand{\dxi}{\,\mathrm d\xi}
+\newcommand{\grad}{\nabla}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\rot}{\rho_R}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\partref}[1]{Section~\ref{#1}}
+\newcommand{\Thm}[1]{Theorem~\ref{#1}}
+\newcommand{\Lem}[1]{Lemma~\ref{#1}}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Critical norm asymptotics near discretely\\[4pt]self-similar Navier--Stokes blow-up\par}
+\vspace{8pt}
+{\small Artificial Intelligence and Mathematics \enspace$\cdot$\enspace Course research paper \enspace$\cdot$\enspace 19 December 2026}
+\end{center}
+\begin{quotation}\small
+\noindent\textbf{Abstract.} We consider a finite-energy solution of the unforced Navier--Stokes equations on $\R^3$ approaching a nonzero backward discretely self-similar profile. Suppose the rescaled $\dot H^1$ error is $O((1-t)^\kappa)$ with $0<\kappa<1/4$. We identify the logarithmic coefficients of the cubed $L^3$ norm and the squared $\HH$ norm as critical integrals of the terminal profile over one shell in physical and Fourier space, respectively, divided by the period in similarity time. After subtraction of the leading terms, each quantity is the sum of a bounded periodic function, a constant and an $O((1-t)^\kappa)$ error. The leading terms persist under convergence without a prescribed rate. We also bound the error of a single-time measurement and give a sufficient criterion for identifying the least period from finitely many temporal harmonics. Existence of the profile and the associated solution is assumed.
+
+\smallskip\noindent\textbf{Keywords.} Navier--Stokes equations, discrete self-similarity, terminal traces, critical norms, period identification
+\end{quotation}
+
+\Needspace{7\baselineskip}
+\section{Introduction}\label{intro}
+The spatial scaling $f(x)\mapsto a f(ax)$ of the three-dimensional Navier--Stokes equations preserves both the $L^3$ and $\HH$ norms. Dimensional analysis alone therefore gives no growth rate for these norms near a shrinking profile. Local convergence in rescaled variables also leaves open how errors accumulate over a growing range of scales. We study a setting in which discrete self-similarity allows us to compute the increment of each critical integral over one period.
+
+For a speed $|x|^{-1}$, each shell from $r$ to $\lambda r$ contributes $4\pi\log\lambda$ to the cubic integral, independently of $r$. Between radii $\delta$ and one there are about $\log(1/\delta)/\log\lambda$ such shells. The challenge is to recover this counting argument for a time-dependent, anisotropic profile and to control the accumulated error.
+
+The regularity criterion of Escauriaza, Seregin and Šverák \cite{ess} excludes finite-energy blow-up under a uniform bound in strong $L^3_x$. Under a weak $L^3$ bound and additional hypotheses, Barker and Prange \cite[Theorem A and Corollary 1.1]{bp} obtained a logarithmic lower bound on a localized cubic integral and a matching upper bound for a class of exact backward discretely self-similar solutions. Here we study finite-energy solutions that approach such a profile. We seek the coefficients of the whole-space integrals and the time dependence of the terms that remain after subtraction of logarithmic growth.
+
+Our hypotheses are motivated by the preprint of Alpöge and Buckmaster \cite{ab}. Their Theorem 1.1 assumes a profile and constructs a solution from smooth compactly supported data with a quantitative approximation estimate. Their Theorem 7.1 derives a profile from a certificate consisting of numerical data and inequalities that require rigorous verification. We state the analytical assumptions explicitly. Our results are conditional on them. We neither verify that certificate independently nor construct a blow-up solution here.
+
+The key is to compare two times along the same solution. The profile flow may have infinite energy, yet its time increments lie in $L^2$. This gives a terminal trace $F$ and allows us to estimate the discrepancy between the two flows separately at each scale. A physical shell integral determines the cubic growth coefficient, and a weighted Fourier shell integral determines the quadratic one. Both coefficients are common to all admissible perturbations of the same profile.
+
+\Needspace{7\baselineskip}
+\section{Hypotheses and main results}\label{setting}
+\Needspace{5\baselineskip}
+\subsection{Similarity variables and the two velocity fields}
+Normalize the viscosity and terminal time to one and place the center at the origin. On $[0,1)\times\R^3$ we consider
+\begin{equation}\label{NS}
+ \partial_t v-\Delta v+(v\cdot\grad)v+\grad p=0,\qquad \divg v=0 .
+\end{equation}
+Here $v$ is the velocity and $p$ the pressure. Set $\delta=\sqrt{1-t}$ and $s=-2\log\delta$. Write $v_\delta=v(1-\delta^2,\cdot)$, so $v_1=v(0,\cdot)$. We denote the open ball centered at the origin by $B_r$. Spatial norms are over $\R^3$ unless otherwise indicated. We use the $L^6$ representative of each $\dot H^1$ class and the unitary spatial Fourier transform with derivative multiplier $i\xi$. Constants implicit in $\lesssim$ may depend on the fixed solutions and parameters, but are uniform in the scales being varied.
+
+\lead{H1. Profile flow.} Let $S>0$, $R\in O(3)$, $\lambda=e^{S/2}$ and $(\rot f)(y)=R f(R^{-1}y)$. Assume there is a nonzero smooth profile $W\colon\R\times\R^3\to\R^3$ such that
+\begin{equation}\label{period}
+ W(s+S)=\rot W(s),\qquad U_\delta(x)=\delta^{-1} W(s,x/\delta).
+\end{equation}
+The resulting field $U$ solves \eqref{NS} and satisfies
+\begin{equation}\label{decay}
+ U_{\delta/\lambda}(x)=\lambda R\,U_\delta(\lambda R^{-1}x),\qquad
+ |\grad^jU_\delta(x)|\lesssim(\delta+|x|)^{-1-j},\quad j=0,1,2 .
+\end{equation}
+The scaling identity follows from \eqref{period}. We include the second derivative bound explicitly, following \cite[Remark 1.2]{ab}. We allow $R=I$ and do not require $S$ to be the least period.
+
+\lead{H2. Finite-energy solution.} Let $u$ be a smooth finite-energy solution with smooth, compactly supported, divergence-free initial data. For $e=u-U$ assume that, for some $0<\alpha=2\kappa<1/2$,
+\begin{equation}\label{base}
+ \|\grad u_\delta\|_2\asymp\delta^{-1/2},\qquad
+ \|\grad e_\delta\|_2\lesssim\delta^{-1/2+\alpha},\qquad 0<\delta\le1 .
+\end{equation}
+Equivalently, the error bound says that $\delta u_\delta(\delta\,\cdot)$ lies within $C\delta^\alpha$ of $W(s)$ in $\dot H^1$. This is the whole-space estimate of \cite[(1.6)]{ab}. The local estimate (1.7) on the torus does not directly give this hypothesis.
+
+\lead{H3. Mild formulation.} For $v=u,U$ assume continuity into $\dot H^1$ on compact time intervals and the identity, for $0\le a<t<1$,
+\begin{equation}\label{duh}
+ v(t)=e^{(t-a)\Delta}v(a)-
+ \int_a^t e^{(t-b)\Delta}\PP\divg(v\otimes v)(b)\,\mathrm db .
+\end{equation}
+Here $\PP$ denotes the Leray projection onto divergence-free fields. See \cite[Propositions 2.1 and 4.1 and Lemma 3.5]{ab}.
+
+\Needspace{5\baselineskip}
+\subsection{Main theorem}
+\Needspace{5\baselineskip}
+\begin{theorem}[Critical norm asymptotics]\label{main}
+Under H1--H3, $u_\delta$ converges to $u_T$ in $L^2$ and $U_\delta$ converges to a nonzero trace $F$ in $L^2_{\mathrm{loc}}$. For any $r,K>0$ put
+\begin{equation}\label{coeff}
+ M=\int_{r<|x|<\lambda r}|F(x)|^3\dd,\qquad
+ D=\int_{K<|\xi|<\lambda K}|\xi|\,|\widehat F(\xi)|^2\dxi .
+\end{equation}
+Both numbers are finite, positive and independent of $r$ and $K$, respectively. There are continuous $S$-periodic functions $P_3,P_H$ determined by the profile and constants $C_3,C_H$ that may depend on $u$ such that, as $\delta\downarrow0$,
+\begin{equation}\label{both}
+ \begin{aligned}
+ \|u_\delta\|_3^3 &= (M/S)s+P_3(s)+C_3+O(\delta^\alpha),\\
+ \|u_\delta\|_{\HH}^2 &= (D/S)s+P_H(s)+C_H+O(\delta^\alpha).
+ \end{aligned}
+\end{equation}
+\end{theorem}
+We fix the additive normalization of each periodic term by taking the physical and Fourier cutoffs to be one. Either periodic function may be constant. The norms themselves grow on the scales $s^{1/3}$ and $s^{1/2}$, respectively. \Thm{weak} retains the same slopes under a weaker convergence hypothesis.
+
+\lead{Proof strategy.} The increments in \partref{time} yield the trace decomposition of \partref{terminal}. Sections~\ref{physical} and~\ref{spectral} prove the two expansions in \eqref{both}. Both use the following lemma, then estimate the correction from $U$ to $u$ separately.
+\Needspace{5\baselineskip}
+\begin{lemma}[Periodic increments]\label{step}
+Let $J$ be continuous on $[0,\infty)$ and suppose $J(s+S)-J(s)=m+O(e^{-\beta s})$ with $\beta>0$. Then
+\[
+ P(s)=\lim_{n\to\infty}\left[J(s+nS)-(s/S+n)m\right]
+\]
+defines a continuous $S$-periodic function and $J(s)=(m/S)s+P(s)+O(e^{-\beta s})$.
+\end{lemma}
+\begin{proof}
+The difference of consecutive terms is bounded by $Ce^{-\beta s}e^{-n\beta S}$. Summing this geometric series gives uniform convergence and the stated error. An index shift gives periodicity.
+\end{proof}
+
+\Needspace{7\baselineskip}
+\section{Time increments and peak velocity}\label{time}
+The far-field bound in \eqref{decay} allows a tail of order $|x|^{-1}$. In particular, we cannot assume that $e_\delta$ is square integrable. The next lemma works with differences between times.
+\Needspace{5\baselineskip}
+\begin{lemma}[Time increments]\label{increments}
+For $0<d\le\delta\le1$ we have
+\begin{equation}\label{increments2}
+ \|u_d-u_\delta\|_2+\|U_d-U_\delta\|_2\lesssim\delta^{1/2},\qquad
+ \|e_d-e_\delta\|_2\lesssim\delta^{1/2+\alpha}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First suppose $\delta/2\le d\le\delta$ and set $h=\delta^2-d^2$. The multiplier bound $|1-e^{-h|\xi|^2}|\le\sqrt h|\xi|$ gives $\|(e^{h\Delta}-I)f\|_2\le\sqrt h\|\grad f\|_2$ for the $L^6$ representative of $f\in\dot H^1$. Subtract the two identities \eqref{duh}. Throughout this time interval, Sobolev embedding and \eqref{base} give
+\[
+ \|(u\cdot\grad)e+(e\cdot\grad)U\|_{3/2}
+ \le \|u\|_6\|\grad e\|_2+\|e\|_6\|\grad U\|_2
+ \lesssim\delta^{-1+\alpha}.
+\]
+Boundedness of $\PP$ on $L^{3/2}$ and the $L^{3/2}$ to $L^2$ heat estimate imply
+\[
+ \|e_d-e_\delta\|_2\lesssim
+ \sqrt h\,\delta^{-1/2+\alpha}
+ +\delta^{-1+\alpha}\int_0^h z^{-1/4}\,\mathrm dz
+ \lesssim\delta^{1/2+\alpha}.
+\]
+For each individual flow, $\|(v\cdot\grad)v\|_{3/2}\lesssim\delta^{-1}$ gives the first bound by the same argument. For arbitrary $d$, successively halve $\delta$ and stop the last step at $d$. The increment bounds form a summable geometric series.
+\end{proof}
+
+A gradient estimate at a single time does not control the peak. For any nonzero smooth compactly supported solenoidal $\phi$, the field $A\phi(x/h)$ has gradient norm $Ah^{1/2}\|\grad\phi\|_2$ but peak $A\|\phi\|_\infty$. We use \eqref{duh} over a parabolic time interval instead.
+\Needspace{5\baselineskip}
+\begin{theorem}[Peak velocity]\label{maximum}
+As $\delta\downarrow0$,
+\[
+ \delta\|e_\delta\|_\infty\lesssim\delta^\alpha,\qquad
+ \left|\delta\|u_\delta\|_\infty-\|W(s)\|_\infty\right|\lesssim\delta^\alpha .
+\]
+In particular $\|u_\delta\|_\infty\asymp\delta^{-1}$, the Type I velocity scale.
+\end{theorem}
+\begin{proof}
+Set $v^\sharp(z,y)=\delta v(t+\delta^2z,\delta y)$ for $-1\le z\le0$. Scaling gives uniform $L^6$ bounds for $u^\sharp,U^\sharp$ and an $O(\delta^\alpha)$ bound for $e^\sharp$ in $L^6$. The Oseen kernel bounds \cite[(3.9)--(3.10)]{ab} and Young's inequality yield
+\begin{equation}\label{oseen}
+ \|e^{h\Delta}\PP\divg G\|_q
+ \lesssim h^{-1/2-(3/2)(1/p-1/q)}\|G\|_p,\qquad 1\le p\le q\le\infty .
+\end{equation}
+Starting at $z=-1$, use the product bound in $L^3$ and take $q=12$. The time singularity is $h^{-7/8}$. The initial heat term is uniformly bounded on $[-1/2,0]$, so both flows are uniformly bounded there in $L^{12}$. Each product in the difference equation contains an error factor, preserving the gain $\delta^\alpha$ for $e^\sharp$. Restart at $-1/2$ with $p=6,q=\infty$. The time singularity is now $h^{-3/4}$. Both powers are integrable, proving the first bound. The second follows from the reverse triangle inequality. Finally, \eqref{base} and periodicity bound $\|\grad W(s)\|_2$ away from zero. Decay and continuity then give a positive minimum of $\|W(s)\|_\infty$ over a closed period.
+\end{proof}
+
+
+\Needspace{7\baselineskip}
+\section{Terminal traces and spatial decay}\label{terminal}
+\Needspace{5\baselineskip}
+\begin{theorem}[Trace decomposition]\label{trace}
+There exist $u_T\in L^2$ and $F,E\in L^2_{\mathrm{loc}}$ such that $u_T=F+E$ and
+\begin{align}
+ \|u_\delta-u_T\|_2+\|U_\delta-F\|_2&\lesssim\delta^{1/2},&
+ \|e_\delta-E\|_2&\lesssim\delta^{1/2+\alpha},\label{trace2}\\
+ \|e_\delta-E\|_3&\lesssim\delta^\alpha,&
+ \|E\|_{L^3(B_r)}&\lesssim r^\alpha\quad(0<r\le1).\label{trace3}
+\end{align}
+The trace $F$ is nonzero, locally Lipschitz away from the origin and satisfies
+\begin{equation}\label{F}
+ F(x)=\lambda R F(\lambda R^{-1}x),\quad
+ |F(x)|\lesssim |x|^{-1},\quad |U_\delta(x)-F(x)|\lesssim\delta^2 |x|^{-3}\quad(x\ne0).
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{Existence.} For $v=u,U,e$, \Lem{increments} makes $v_\delta-v_1$ Cauchy in $L^2$. Adding $v_1$ back to the limit gives \eqref{trace2}. When $\delta/2\le d\le\delta$, interpolation gives
+\[
+ \|e_d-e_\delta\|_3\le
+ \|e_d-e_\delta\|_2^{1/2}\|e_d-e_\delta\|_6^{1/2}\lesssim\delta^\alpha.
+\]
+Summing over successive halvings and using $\|e_r\|_{L^3(B_r)}\lesssim r^{1/2}\|e_r\|_6\lesssim r^\alpha$ proves \eqref{trace3}. The field $E$ itself need not belong to $L^3$ globally.
+
+\emph{Limit away from the origin.} A local velocity bound alone does not control the time derivative, as seen from the spatially constant field $v(t,x)=a(t)$ with pressure $-a'(t)\cdot x$. The whole-space formula \eqref{duh} gives $\partial_tU=\Delta U-\PP\divg(U\otimes U)$ in distributions. Fix $x$, set $\ell=\delta+|x|$ and write $G=U_\delta\otimes U_\delta$. Choose a smooth cutoff $\chi$ supported in $B_{\ell/2}(x)$, equal to one on $B_{\ell/4}(x)$, with $|\grad^j\chi|\lesssim\ell^{-j}$ for $j=1,2$. Then \eqref{decay} gives
+\[
+ \|\divg(\chi G)\|_\infty\lesssim\ell^{-3},\qquad
+ \|\grad\divg(\chi G)\|_\infty\lesssim\ell^{-4}.
+\]
+Apart from a constant matrix term, $\PP$ has a double Riesz transform kernel with zero spherical mean and size $O(|z|^{-3})$. Subtracting the central value in the local principal value integral gives a bound $C\ell\ell^{-4}$. Moving the derivative onto the kernel in the far field gives the bound
+\[
+ C\int_{|y-x|\ge\ell/4}|x-y|^{-4}(\delta+|y|)^{-2}\,\mathrm dy\lesssim\ell^{-3}.
+\]
+On $|y|\le2\ell$ the second factor integrates to $O(\ell)$, and outside this ball the integrand is $O(|y|^{-6})$. Including the Laplacian yields $|\partial_tU|\lesssim(\delta+|x|)^{-3}$. The equation gives the same bound for the pressure gradient. Integration to time one proves the error bound in \eqref{F}. The convergence is uniform on compact sets away from zero, so \eqref{decay} passes the symmetry, decay and local Lipschitz bounds to the limit.
+
+\emph{Nonvanishing.} If $F=0$, then $\|U_\delta\|_2\lesssim\delta^{1/2}$. Interpolating with $\|U_\delta\|_6\lesssim\delta^{-1/2}$ gives $\sup_\delta\|U_\delta\|_3<\infty$. Also $\|\grad U_\delta\|_2^2\lesssim\delta^{-1}$ is integrable in time. On each compact interval before time one, $U$ is now a finite-energy strong solution. Its energy identity passes to the limit, and its strong zero trace permits extension by zero for $t\ge1$ as a Leray--Hopf solution. The criterion of \cite{ess} rules out a terminal singularity, contradicting the unbounded peaks obtained by iterating \eqref{decay} for a nonzero profile.
+\end{proof}
+
+\Needspace{7\baselineskip}
+\section{The cubic integral in physical space}\label{physical}
+Let $A_r=\{r<|x|<\lambda r\}$. By \eqref{F} and orthogonal invariance of surface measure, the function
+\[
+ z\longmapsto e^{3z}\int_{\mathbb S^2}|F(e^z\theta)|^3\,\mathrm d\theta
+\]
+has period $\log\lambda$. Its integral over a period is the number $M$ of \eqref{coeff}, independent of the starting radius. Decay gives finiteness. Since $F\ne0$ and the shells cover space up to a null set, $M>0$ without any directional lower bound.
+
+\Needspace{5\baselineskip}
+\begin{theorem}[Cubic asymptotics]\label{cubic}
+The first expansion in \eqref{both} holds. More precisely, with $H(a,b)=|a+b|^3-|a|^3$ we have
+\begin{equation}\label{C3}
+ C_3=\int_{B_1}H(F,E)\dd+\int_{|x|>1}|u_T|^3\dd .
+\end{equation}
+The cubic integral increases by $M+O(\delta^\alpha)$ over one period.
+\end{theorem}
+\begin{proof}
+\emph{Profile term.} Write $J(s)=\int_{B_1}|U_\delta|^3\dd$. A change of variables in \eqref{decay} followed by \eqref{F} gives
+\[
+ J(s+S)-J(s)=\int_{A_1}|U_\delta|^3\dd=M+O(e^{-s}).
+\]
+By \Lem{step}, $J(s)=(M/S)s+P_3(s)+O(e^{-s})$.
+
+\emph{Interior correction.} First replace $e_\delta$ by $E$ in $H(U_\delta,e_\delta)$. By the mean value theorem, \eqref{trace2}--\eqref{trace3} and $\|U_\delta\|_4^2\lesssim\delta^{-1/2}$, the resulting integral error is bounded by
+\[
+ C\|U_\delta\|_4^2\|e_\delta-E\|_2+
+ C(\|e_\delta\|_{L^3(B_1)}^2+\|E\|_{L^3(B_1)}^2)\|e_\delta-E\|_3\lesssim\delta^\alpha .
+\]
+On each shell $r<|x|<2r$ in $B_1$, both $F$ and $U_\delta$ have bounded $L^3$ norm, and their difference has $L^3$ norm $O(\min(1,\delta^2/r^2))$. Using
+\[
+ |H(a,b)-H(c,b)|\lesssim |a-c|\,|b|(|a|+|c|+|b|)
+\]
+and \eqref{trace3}, replacing $U_\delta$ by $F$ costs at most $Cr^\alpha\min(1,\delta^2/r^2)$ on this shell. Summing over $r=2^{-j}$, $j\ge1$, gives $O(\delta^\alpha)$. Likewise the integral of $|H(F,E)|$ on each shell is $O(r^\alpha)$, proving absolute convergence of the first term of \eqref{C3}.
+
+\emph{Exterior integral.} Outside $B_1$, \eqref{F} gives $\|U_\delta-F\|_3=O(\delta^2)$. Together with \eqref{trace3} this yields $\|u_\delta-u_T\|_3=O(\delta^\alpha)$ there. Since $u_\delta\in L^3$ at each fixed time, $u_T$ belongs to $L^3$ on the exterior and the cubic integral has the same error bound. Adding the contributions proves the claim.
+\end{proof}
+
+\Needspace{7\baselineskip}
+\section{Fourier shells and the critical Sobolev norm}\label{spectral}
+Define the weighted shell norm and the corresponding full norm by
+\[
+ b_K(f)^2=\int_{K<|\xi|<\lambda K}|\xi|\,|\widehat f(\xi)|^2\dxi,
+ \qquad \|f\|_{\HH}^2=\int_{\R^3}|\xi|\,|\widehat f(\xi)|^2\dxi .
+\]
+Since $F-U_1\in L^2$ and $U_1\in\dot H^1$, the tempered distribution $\widehat F$ has an $L^2$ representative on compact bands away from zero. By \eqref{F}, $\widehat F(\xi)=\lambda^{-2}R\widehat F(R^{-1}\xi/\lambda)$. Integration in the logarithmic radius again shows that $D=b_K(F)^2$ is independent of $K$. If $D=0$, then $\widehat F$ is supported at zero. This would make $F$ a polynomial, contradicting nonvanishing and decay.
+
+\Needspace{5\baselineskip}
+\begin{theorem}[Shell estimate and full spectral asymptotics]\label{spec}
+The second expansion in \eqref{both} holds. Moreover, for $1\le K\le\delta^{-1}$,
+\begin{equation}\label{window}
+ |b_K(u_\delta)^2-D|\lesssim (K\delta)^{1/2}+K^{-\alpha}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By \eqref{trace2}, $b_K(U_\delta-F)\lesssim(K\delta)^{1/2}$. For $K\ge1$, approximate the trace at the matching scale $d=K^{-1}$ to obtain
+\[
+ b_K(E)\le b_K(E-e_d)+b_K(e_d)
+ \lesssim K^{1/2}d^{1/2+\alpha}+K^{-1/2}d^{-1/2+\alpha}\lesssim K^{-\alpha}.
+\]
+Also $b_K(e_\delta-E)\lesssim(K\delta)^{1/2}\delta^\alpha$. The triangle inequality and the difference of squares give \eqref{window}.
+
+Put $J_H(s)=\int_{|\xi|>1}|\xi||\widehat U_\delta|^2\dxi$. Scaling gives
+\[
+ J_H(s+S)-J_H(s)=b_{1/\lambda}(U_\delta)^2=D+O(\delta^{1/2}).
+\]
+Apply \Lem{step} to obtain $P_H$. To compute the high-frequency correction, set $L_K(a,b)=b_K(a+b)^2-b_K(a)^2$ for $K=\lambda^j$, $j\ge0$. When $K\delta\le1$, expanding the cross term and using the preceding estimates gives
+\[
+ |L_K(U_\delta,e_\delta)-L_K(F,E)|
+ \lesssim (K\delta)^{1/2}(\delta^\alpha+K^{-\alpha}).
+\]
+Since $\alpha<1/2$, the sum is $O(\delta^\alpha)$. When $K\delta>1$, the gradient bounds yield $|L_K(U_\delta,e_\delta)|\lesssim(K\delta)^{-1}\delta^\alpha$. As $|L_K(F,E)|\lesssim K^{-\alpha}$, the tail is also $O(\delta^\alpha)$. The low-frequency integral has error $O(\delta^{1/2})$ by \eqref{trace2}. Thus
+\begin{equation}\label{CH}
+ C_H=\int_{|\xi|\le1}|\xi|\,|\widehat u_T(\xi)|^2\dxi+
+ \sum_{j\ge0}L_{\lambda^j}(F,E). \qedhere
+\end{equation}
+\end{proof}
+This completes the proof of \Thm{main}. By \eqref{window}, as $K\to\infty$ with $K\delta\to0$, the unweighted energy in the band is comparable to $K^{-1}$. This integral result alone gives no pointwise spectral asymptotic.
+
+At higher frequencies, \eqref{base} directly gives $\int_{|\xi|>A/\delta}|\widehat u_\delta|^2\dxi\lesssim\delta A^{-2}$. In physical space set $v_\delta(y)=\delta u_\delta(\delta y)$. Factoring the difference of squares and applying Cauchy--Schwarz yields
+\[
+ \big\|\,|\grad v_\delta|^2-|\grad W(s)|^2\,\big\|_1\lesssim\delta^\alpha.
+\]
+The phase $s$ matters here because the reference density may vary in time.
+
+\Needspace{7\baselineskip}
+\section{Stability without a prescribed convergence rate}\label{rates}
+Retain H1, H3 and the assumptions on $u$ in H2. Replace only the bound on $e$ in \eqref{base} by
+\begin{equation}\label{modulus}
+ w(r):=\sup_{0<d\le r}d^{1/2}\|\grad e_d\|_2\longrightarrow0\qquad(r\downarrow0).
+\end{equation}
+By monotonicity, $\delta^\alpha$ can be replaced by $w(\delta)$ in \Lem{increments} and \eqref{trace2}, and by $w(\sqrt2\delta)$ in \Thm{maximum}. The properties of $F$ are unchanged. We give a pointwise result first and then an independent proof of stability for the two integrals.
+
+\Needspace{5\baselineskip}
+\subsection{Location of the terminal singularity}
+\Needspace{5\baselineskip}
+\begin{theorem}[Pointwise error]\label{point}
+There is an $r_0>0$ such that for $0<\delta\le r_0$, $|x|\le r_0$ and $r=\max(\delta,|x|)$,
+\[
+ |u_\delta(x)|\lesssim r^{-1},\qquad |e_\delta(x)|\lesssim r^{-1}w(2r).
+\]
+The velocity stays uniformly bounded for $|x|\ge r_0$. Thus the origin is the only point where velocity is unbounded in every backward neighborhood at the terminal time. Under the original power bound, $|E(x)|\lesssim |x|^{-1+\alpha}$ almost everywhere for $0<|x|\le r_0$.
+\end{theorem}
+\begin{proof}
+Fix $x_0\ne0$ and put $b=\min(|x_0|,r_0)$, $\ell=b/4$ and $t_0=1-\ell^2 S_*$. Introduce
+\[
+ v^\sharp(z,y)=\ell v(t_0+\ell^2z,x_0+\ell y),\qquad 0\le z<S_* .
+\]
+Since $|U^\sharp(0,y)|\lesssim(\sqrt{S_*}+|y+x_0/\ell|)^{-1}$ and $|x_0|/\ell\ge4$, the initial profile has bounds independent of $S_*$ in $L^2$ on all unit balls and in $L^6(B_2)$. Add one to each bound, increase them if needed to meet the thresholds in \cite[Theorem 5.1]{bp}, and fix the corresponding $S_*\le1/4$. Next decrease $r_0$. The estimate
+\[
+ \|e^\sharp(0)\|_6\lesssim S_*^{-1/4}w(\ell\sqrt{S_*})
+\]
+makes both error contributions smaller than one. The solenoidal finite-energy data have vanishing $L^2$ norms on unit balls at infinity. A suitable Leray--Hopf solution is a local energy solution and agrees with the smooth solution for $z<S_*$ by weak--strong uniqueness. The cited theorem now gives a uniform velocity bound on $B_{1/2}\times(3S_*/4,S_*)$.
+
+To retain the small factor, combine the initial error bound in $L^6$, the whole-space increments and profile decay. Uniformly for $L\ge1$ and $0\le z<S_*$,
+\[
+ \|e^\sharp(z)\|_{L^2(B_L)}\lesssim Lw(b),\qquad
+ \|u^\sharp(z)\|_{L^2(B_L)}+\|U^\sharp(z)\|_{L^2(B_L)}\lesssim L .
+\]
+Iterate the difference of \eqref{duh} three times. Decrease the radius from $1/2$ to $1/8$ in steps of $1/8$, advancing the initial time from $3S_*/4$ in steps of $S_*/16$. Inside the preceding ball, one velocity factor is bounded. Applying \eqref{oseen} raises the error successively from $L^2$ to $L^3,L^6,L^\infty$, each time with singularity $h^{-3/4}$. The exterior lies at distance at least $1/8$ from the target ball. By the $O(|y|^{-4})$ kernel bound of \cite[(3.9)]{ab} and the two estimates above, distant dyadic shells contribute at most $Cw(b)\sum_{j\ge0}2^{-2j}$. The bounded part of the exterior contributes $O(w(b))$ as well. Gaussian decay and the same $L^2$ growth estimate control the initial heat term at each restart. This gives an $O(w(b))$ error at the center.
+
+Rescale back when $\delta<\ell\sqrt{S_*}/4$. In the remaining cases, including $x_0=0$, use the peak estimate. Nonvanishing and discrete scaling give a sequence approaching the origin along which the velocity diverges. Local $L^2$ convergence gives an almost everywhere convergent subsequence and hence the trace bound.
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{Logarithmic growth and summable errors}
+\Needspace{5\baselineskip}
+\begin{theorem}[Stability of the slopes]\label{weak}
+Under \eqref{modulus}, set $N=\lfloor\log_2(1/\delta)\rfloor$ and $w_j=w(2^{-j})$. Then
+\begin{equation}\label{weakbound}
+ \left|\|u_\delta\|_3^3-\frac{M}{S}s\right|
+ +\left|\|u_\delta\|_{\HH}^2-\frac{D}{S}s\right|
+ \lesssim 1+\sum_{j=0}^N w_j=o(s).
+\end{equation}
+If $\sum_{j\ge0}w_j<\infty$, both expansions in \eqref{both} hold with remainders $o(1)$.
+\end{theorem}
+\begin{proof}
+\emph{Physical space.} Put $r_j=2^{-j}$ and decompose $e_\delta=e_1+\sum_{j=0}^N f_j$ with $f_j=e_{r_{j+1}}-e_{r_j}$ except for $f_N=e_\delta-e_{r_N}$. Set $a_j=w(\min(1,2r_j))$, allowing fixed additions to the first two terms. The increment and peak estimates yield
+\[
+ \|f_j\|_2\lesssim r_j^{1/2}a_j,\qquad
+ \|f_j\|_\infty\lesssim r_j^{-1}a_j .
+\]
+Let $g=\sum_j|f_j|$. On expanding the cube, put the coarsest factor in $L^\infty$ and the other two in $L^2$. For $i\le j\le k$ this gives
+\[
+ \int |f_i||f_j||f_k|\dd\lesssim
+ 2^{-(j-i)/2-(k-i)/2}a_i a_j a_k,\qquad
+ \int g^3\dd\lesssim\sum_{j=0}^N a_j^3 .
+\]
+The second inequality follows by applying $3a_i a_j a_k\le a_i^3+a_j^3+a_k^3$ and summing over the two index gaps. Also $\int |U_\delta|^2|f_j|\dd\lesssim a_j$ by the peak bound inside $B_{r_j}$ and the $L^2$ bound outside, where $\||x|^{-2}\|_{L^2(|x|>r_j)}\lesssim r_j^{-1/2}$. Inside $B_1$, $e_1$ is bounded. Apply $|H(a,b)|\lesssim |a|^2|b|+|b|^3$ and boundedness of $a_j$ to control the cubic correction. Outside, write $u_\delta=U_\delta-U_1+u(0)+\sum f_j$. The sum of the first three terms is uniformly in $L^3$ there by \eqref{F} and the initial data.
+
+
+\emph{Fourier space.} For $1\le K\le1/\delta$ the matching-scale argument of \partref{spectral} gives $b_K(e_\delta)\lesssim w(1/K)$ while $b_K(U_\delta)$ stays bounded. On higher bands, the cross terms and squared errors sum to $O(w(\delta)+w(\delta)^2)$. Low frequencies remain bounded. Each dyadic interval contains a bounded number of $\lambda^j$, giving \eqref{weakbound} after summation. The final $o(s)$ follows by Cesàro averaging.
+
+\emph{Summable case.} Suppose $\sum w_j<\infty$. Fix $J$ and set $h=e_\delta-e_{r_J}$ for $\delta\le r_J$. The preceding bounds imply
+\[
+ \|h\|_3+\int |U_\delta|^2|h|\dd\lesssim\sum_{j\ge J}a_j .
+\]
+As $\|e_{r_J}\|_{L^3(B_1)}$ is uniformly bounded, the effect of truncation on the interior cubic correction vanishes uniformly as $J$ grows. For fixed $J$, $|H(U_\delta,e_{r_J})|\le C_J(1+|x|^{-2})$ allows dominated convergence. On the exterior, $u_\delta$ converges in $L^3$. The spectral correction has a tail controlled by summability of $w(1/K)$ and the high-frequency bound. Each fixed band converges by the weaker version of \eqref{trace2}. This gives both constants.
+\end{proof}
+
+\Needspace{5\baselineskip}
+\subsection{A model of slow convergence}
+To isolate the effect of rescaled convergence, consider fields with no evolution equation imposed. Take a smooth radial cutoff $\chi$ equal to one on $B_{1/4}$ and zero outside $B_{1/2}$. Put $\rho=(|x|^2+\delta^2)^{1/2}$ and for $0<\delta<1/4$ set
+\[
+ V_\delta=\frac{(-x_2,x_1,0)}{\rho^2},\qquad
+ v_\delta=\chi(x)V_\delta\left(1+\frac1{\log(e/\rho)}\right)
+\]
+with $v_\delta=0$ outside the cutoff. Both fields are solenoidal. In the interior the gradient difference is $O(\rho^{-2}/\log(e/\rho))$. Splitting at $|x|=\sqrt\delta$ bounds the two contributions to $\delta^{1/2}\|\grad(v_\delta-V_\delta)\|_2$ by $O(1/\log(1/\delta))$ and $O(\delta^{1/4})$. Although this error tends to zero, the cubic integral satisfies
+\[
+ \int |v_\delta|^3\dd=A\log(1/\delta)+3A\log\log(e/\delta)+O(1),\qquad A=3\pi^2/4.
+\]
+Indeed the angular integral is $A$ and the radial weight is $(r/\rho)^6\,\mathrm dr/r$. The region $r<\delta$ contributes a bounded amount. For $r\ge\delta$, replacing $\rho$ by $r$ costs at most $C(\delta/r)^2\,\mathrm dr/r$. The linear correction is $3A\int_\delta^{1/4}\mathrm dr/(r\log(e/r))$ and the higher powers are integrable. Rescaled convergence alone therefore permits unbounded remainders. Necessity of summability for actual solutions remains open here.
+
+\Needspace{7\baselineskip}
+\section{Estimating the growth coefficient from one snapshot}\label{data}
+We return to H1--H3. While \Thm{cubic} permits estimation of $M$ from observations one period apart, a single snapshot also yields a consistent estimator through spatial shells.
+
+\Needspace{5\baselineskip}
+\subsection{Sampling radius, grid size and noise}
+\Needspace{5\baselineskip}
+\begin{proposition}[Single-time error bound]\label{obs}
+For $\delta\le r$ and $\lambda r\le1$,
+\begin{equation}\label{shellobs}
+ \left|\int_{A_r}|u_\delta|^3\dd-M\right|
+ \lesssim (\delta/r)^2+r^\alpha .
+\end{equation}
+Let $\widetilde u$ be the piecewise constant reconstruction by cell averages on a grid of cell diameters at most $h$, with additive noise of $L^3$ norm at most $\eta$ on $z+A_r$. If $|z|+h\le r/4$ and $2\lambda r\le1$, then
+\[
+ \left|\|\widetilde u\|_{L^3(z+A_r)}-M^{1/3}\right|
+ \le C\left[(\delta/r)^2+r^\alpha+(|z|+h)/r\right]+\eta=:\eps .
+\]
+Consequently the cubic integral over the entire shifted shell has error at most $3\eps(M^{1/3}+\eps)^2$.
+\end{proposition}
+\begin{proof}
+By \eqref{trace3}, $\|e_\delta\|_{L^3(B_{\lambda r})}\lesssim r^\alpha$, and \eqref{F} gives $\|U_\delta-F\|_{L^3(A_r)}\lesssim(\delta/r)^2$. The reverse triangle inequality and the difference of cubes prove \eqref{shellobs}. All cells meeting the shifted shell lie in $r/2<|x|<2\lambda r$. Jensen's inequality controls the averaged error by the error on this enlarged region. By \eqref{decay} and local uniform convergence, $F$ has Lipschitz constant at most $Cr^{-2}$ on the relevant short segments. Translation and averaging thus cost at most $Cr^{-2}(|z|+h)$ pointwise. Multiply by the cube root of the volume and add the noise bound.
+\end{proof}
+At ideal resolution, balancing the two terms in \eqref{shellobs} gives $r=\delta^{2/(2+\alpha)}$ and error of order $\delta^{2\alpha/(2+\alpha)}$. Discrete measurements also require $h+|z|\ll r$. If the period is unknown, take $\delta\le r<R_0\le1$. Then
+\begin{equation}\label{multishell}
+ \int_{r<|x|<R_0}|u_\delta|^3\dd
+ =\frac{2M}{S}\log(R_0/r)+O(1).
+\end{equation}
+Indeed, replacing $u_\delta$ by $F$ on a dyadic shell of radius $r_j$ costs $O((\delta/r_j)^2+r_j^\alpha)$, summable geometrically from the two ends. Count full periods for $F$. The incomplete period contributes a bounded amount. Division by $2\log(R_0/r)$ therefore estimates $M/S$ as $R_0/r\to\infty$.
+
+\Needspace{5\baselineskip}
+\subsection{Numerical test with a known integral}
+In the unit ball put $\rho=\sqrt{|x|^2+\delta^2}$ and consider the solenoidal swirl
+\[
+ v_\delta=\frac{(-x_2,x_1,0)}{\rho^2}
+ \left[1+0.28\cos(2\pi\log_2\rho)+0.25\rho^{0.4}\right].
+\]
+Omitting the last term gives discrete scaling with $\lambda=2$. That term models an error with $\alpha=0.4$. The test evaluates the sampling rule using synthetic data. It involves neither a simulation of the evolution nor certificate data. The angular factor is $3\pi^2/4$. Integrating the limiting profile over one logarithmic period gives
+\[
+ M_{\rm test}=\frac{3\pi^2}{4}\log 2\left(1+\frac32\,0.28^2\right)=5.7342003504\ldots
+\]
+\par
+\begin{table}[htbp]
+\centering\small
+\caption{Cubic shell integrals at three radii for $\delta=2^{-j}$. The last column gives the change in the unit-ball integral from $\delta$ to $\delta/2$.}\label{tab:test}
+\medskip
+\begin{tabular*}{0.90\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$j$ & $r=4\delta$ & $r=1/2$ & $r=\delta^{5/6}$ & Period increment\\
+\midrule
+6  &6.55043&10.00595&4.60567&6.70466\\
+12 &5.31005&10.02486&5.31005&5.91044\\
+18 &5.09486&10.02486&5.61816&5.76729\\
+24 &5.05478&10.02486&5.70456&5.74046\\
+30 &5.04721&10.02486&5.72675&5.73539\\
+36 &5.04578&10.02486&5.73234&5.73442\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In Table~\ref{tab:test}, $r=4\delta$ retains the effect of smoothing near the center, whereas $r=1/2$ retains the outer perturbation. At the balanced radius the error falls by a factor of about four every six levels over the final two intervals, consistent with $2^{-j/3}$. The script also tests the phase $j+3/8$ and compares two Simpson grids. Agreement between the grids serves only as a numerical check.
+
+\Needspace{7\baselineskip}
+\section{Local energy at the terminal time and comparison with Euler}\label{energy}
+The Euler preprint \cite[Theorem 1.1]{abc} describes bounded velocities with diverging vorticity at the origin and smooth limits away from it. We use only boundedness and the existence of these limits to compare energies at the same spatial scale. For background on energy measures see \cite{ls}.
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Time modulus for local Euler energy]\label{euler}
+Let $v$ solve the unforced incompressible Euler equations smoothly on the unit torus $\T^3$ for $t<T$. Assume pointwise limits away from the origin and $B=\sup_{t<T}\|v(t)\|_\infty<\infty$. Take $0\le\phi\in C_c^\infty(B_1)$, $\phi_r(x)=\phi(x/r)$ and $0<r<1/10$. Then $v(t)$ converges strongly to a trace $v_T$ in every $L^p$, $1\le p<\infty$, and
+\begin{equation}\label{energybound}
+ \left|\int_{\T^3}\phi_r(|v(t)|^2-|v_T|^2)\dd\right|
+ \lesssim_\phi B^2 r^2\min\{r,B(T-t)\}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Dominated convergence gives strong convergence and the volume bound gives $O(B^2r^3)$. The local energy identity yields the time derivative $\int(|v|^2+2p)v\cdot\grad\phi_r\dd$. The pressure $p$ is defined up to a time-dependent constant. Write it as a sum of periodic double Riesz transforms of $v_i v_j$. For sources in $B_{2r}$, $L^2$ boundedness and Cauchy--Schwarz bound the pressure in $L^1(B_r)$ by $CB^2r^3$. Subtract the central value of the far pressure. The kernel derivative bounds the resulting oscillation by
+\[
+ CB^2r\int_{2r}^1 a^{-2}\,\mathrm da+CB^2r\lesssim B^2 .
+\]
+The time derivative is therefore $O_\phi(B^3r^2)$. Integrating up to $T$ gives \eqref{energybound}.
+\end{proof}
+
+\lead{Spatial scaling of the Navier--Stokes trace.} A change of variables in \eqref{F} gives
+\[
+ \int_{B_r}|F|^2\dd=r\,Q(\log r),\quad Q(a+\log\lambda)=Q(a),\quad
+ 0<\inf Q\le\sup Q<\infty .
+\]
+Nonvanishing and scaling imply positivity on every ball. Continuity and periodicity give the uniform lower bound. By \eqref{trace3}, $\|E\|_{L^2(B_r)}\lesssim r^{1/2+\alpha}$, whence
+\begin{equation}\label{ballenergy}
+ \int_{B_r}|u_T|^2\dd=rQ(\log r)+O(r^{1+\alpha}).
+\end{equation}
+The same expansion holds with a modified $Q$ for a smooth nonnegative radial cutoff equal to one on $B_{1/2}$. The Euler trace has ball energy at most $CB^2r^3$. Both traces have atomless energy measures, with different local scaling. This comparison is restricted to the two sets of hypotheses above.
+
+\Needspace{7\baselineskip}
+\section{Uniqueness of the asymptotic profile}\label{unique}
+The definitions in \eqref{coeff} involve a choice of profile. To clarify this dependence, fix the terminal time, center, coordinate axes and origin of similarity time. Two candidate profiles may have different periods and orthogonal transformations.
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Uniqueness]\label{uniqueprop}
+Let $X=\dot H^1(\R^3;\R^3)$ and $W_i\in C(\R;X)$ satisfy $W_i(s+S_i)=\rho_{R_i}W_i(s)$, with $S_i>0$, $R_i\in O(3)$ and $i=1,2$. Suppose that for the same velocity field $u$,
+\[
+ \lim_{s\to\infty}\|\delta u_\delta(\delta\,\cdot)-W_i(s)\|_X=0,
+ \qquad \delta=e^{-s/2},\qquad i=1,2 .
+\]
+Then $W_1(s)=W_2(s)$ for every $s\in\R$.
+\end{proposition}
+\begin{proof}
+For either candidate $W$, its range lies in the compact set $\{\rho_A W(r):A\in O(3),\,0\le r\le S\}$. The orthogonal action on $X$ is isometric and strongly continuous, as follows by approximation by smooth compactly supported functions. Uniform continuity on $[-S,2S]$ and the period relation imply uniform continuity on the whole line.
+
+Write $a=nS+r$ with $0\le r<S$. Then $W(\cdot+a)=\rho_{R^n}W(\cdot+r)$. All translates lie in the image of $O(3)\times[0,S]$ under $(A,r)\mapsto\rho_AW(\cdot+r)$. Relative compactness of the range and uniform continuity make this map continuous in the uniform norm of $C_b(\R;X)$. The translates are therefore relatively compact.
+
+Set $G=W_1-W_2$. By hypothesis $G(s)\to0$ as $s\to\infty$. The sequence $G(\cdot+n)$ has a uniformly convergent subsequence whose pointwise limit must be zero. Every translate has uniform norm $\|G\|_\infty$, so $G\equiv0$.
+\end{proof}
+Thus the full asymptotic velocity determines the profile. If the same profile admits several period representations, the limiting slopes in \eqref{both} or \eqref{weakbound} make $M/S$ and $D/S$ independent of that choice. A scalar observation can retain less information.
+
+\Needspace{7\baselineskip}
+\section{The least period in fixed coordinates}\label{periods}
+In this section $S$ is a period in fixed coordinates, so we take $R=I$ in H1. The period of the velocity field, a return time up to rotation and a period of a scalar observation can differ.
+
+\Needspace{5\baselineskip}
+\subsection{Half-period rotation and scalar observations}
+Let $A$ denote rotation by $\pi/19$ about the third axis. Assume in addition the symmetry described in \cite[p.~4 and Remark 7.3]{ab},
+\[
+ W(s+S/2)=\rho_A W(s),\qquad W(s+S)=W(s).
+\]
+Every observable satisfying $\mathcal A(\rho_A f)=\mathcal A(f)$ then has period $S/2$. Integrals of powers of the speed over balls centered at the origin are examples.
+
+For the finite-energy solution, the implication concerns the asymptotic terms after removal of logarithmic growth. Apply the argument of \partref{physical} with return time $S/2$ and spatial factor $\sqrt\lambda$. Two successive shells of this ratio give equal contributions summing to $M$. Hence
+\[
+ J(s+S/2)-J(s)=M/2+O(e^{-s}),\qquad
+ P_3(s+S/2)=P_3(s).
+\]
+The second identity follows by taking the limit of the first at $s+nS$. The same spectral argument gives $P_H(s+S/2)=P_H(s)$. The slope is unchanged since $(M/2)/(S/2)=M/S$. Even a nonconstant scalar oscillation need not determine when the field first repeats in fixed coordinates.
+
+\Needspace{5\baselineskip}
+\subsection{Distance to fields with shorter periods}
+Use the real Hilbert space $X$ of \partref{unique}. Put $\theta=s/S$, $V(\theta)=W(S\theta)$ and $\mathcal H=L^2(\R/\mathbb Z;X)$. For each prime $p$ define
+\[
+ Q_p V(\theta)=\frac1p\sum_{j=0}^{p-1}V(\theta+j/p),\qquad
+ d(V)=\inf_{p\ \mathrm{prime}}\|V-Q_p V\|_{\mathcal H}.
+\]
+\Needspace{5\baselineskip}
+\begin{proposition}[Least-period criterion]\label{periodgap}
+The number $d(V)$ is the distance from $V$ to all $1$-periodic fields that admit a shorter period, including constants. It is positive exactly when $S$ is the least positive period of $W$. For an approximation $A_0$ with $\|A_0-V\|_{\mathcal H}\le\eps$, the condition $d(A_0)>\eps$ excludes all shorter periods.
+\end{proposition}
+\begin{proof}
+Let $c_k$ denote the temporal Fourier coefficients in the complexification of $X$. The operator $Q_p$ retains precisely the multiples of $p$, so it projects orthogonally onto the closed space of $1/p$-periodic fields. A period $h\in(0,1)$ implies $kh\in\mathbb Z$ whenever $c_k\ne0$. For a nonconstant field, $h$ must be rational and any prime divisor of its reduced denominator divides every active frequency. The converse follows directly. Thus $d$ is the distance to the union of these subspaces. By Parseval's identity,
+\[
+ \|V-Q_pV\|_{\mathcal H}^2=\sum_{p\nmid k}\|c_k\|_X^2
+ \ \xrightarrow[p\to\infty]{}\ \sum_{k\ne0}\|c_k\|_X^2 .
+\]
+For nonconstant fields the limit is positive, so a zero infimum requires some projection error to vanish. The approximation claim follows from the $1$-Lipschitz property of distance. For continuous profiles an almost everywhere translation identity holds at every phase.
+\end{proof}
+
+
+\Needspace{5\baselineskip}
+\subsection{Lower bounds from finitely many temporal harmonics}
+Let $b_k$ be a nonnegative lower bound for $\|c_k(A_0)\|_X^2+\|c_{-k}(A_0)\|_X^2$, $1\le k\le N$. Define
+\begin{equation}\label{LN}
+ L_N^2=\min\left\{\sum_{k=1}^N b_k,\quad
+             \min_{\substack{p\le N\\p\ \mathrm{prime}}}
+                 \sum_{\substack{1\le k\le N\\p\nmid k}}b_k\right\}.
+\end{equation}
+Take the minimum over an empty inner set to be $+\infty$. No prime $p>N$ divides any of $1,\ldots,N$, hence $d(A_0)\ge L_N$. Thus $L_N>\eps$ certifies minimality. Even if the first harmonic vanishes, coprime frequencies may suffice. Using only harmonics $3$ and $5$ gives $L_5^2=\min(b_3,b_5)$. Unobserved frequencies can only increase the squared projection errors.
+
+Equation (7.38) of \cite{ab} compares $W(S\theta)$ with a member $W^a_\beta(\theta)$ of an approximate family in normalized phase, with the parameter renamed $\beta$ here. Accepting the phasewise gradient bound reported on page~4 gives $\eps=0.017$. One still needs a uniform lower bound for $L_N$ over the admissible parameters or an additional error estimate relating the family to a known sample. Spatial harmonic amplitudes cannot replace temporal harmonic norms. Discrete sampling also requires control of aliasing and quadrature error. We have no such rigorous lower bounds, so the least period of that profile remains undetermined.
+
+\Needspace{7\baselineskip}
+\clearpage
+\section{Discussion and conclusions}\label{discussion}
+The two growth coefficients reduce to integrals of the profile trace over a full scale period. Vanishing errors on successive scales preserve the slopes. Summability also yields periodic terms and constant offsets. A spatial snapshot can recover a slope, while determining the least period in fixed coordinates can require information sensitive to rotation.
+
+\lead{Scope.} A strong left trace in $L^2$ does not imply unique continuation beyond the singularity. Minimality of the initial data is a separate issue. Rusin and Šverák \cite{rs} study minimal blow-up data in a critical space. Poulon \cite[Theorems 1.3--1.4]{po} studies compactness and bounds for minimizers at fixed lifespan in $\dot H^\sigma$, $1/2<\sigma<3/2$. Our approximation hypotheses do not establish minimality.
+
+\lead{Open problems.} Further questions include deriving summability in \eqref{modulus} from the linearized evolution, obtaining rigorous bounds in \eqref{LN} over the parameter family, and recovering \eqref{shellobs} on the torus from local errors and far-field pressure estimates. The last problem requires replacing the whole-space control in \Lem{increments}.
+
+\Needspace{5\baselineskip}
+\subsection*{AI assistance and reproducibility}
+The student selected the research direction. Language models proposed follow-up questions and assisted with literature checks, derivations, counterexamples, numerical tests and bilingual writing. The PDE arguments remain subject to independent review. We have not independently verified the underlying certificate or established priority for these results.
+
+Four lemmas in the \href{https://github.com/AlexYc06/AI4Math-2026/tree/main/final/lean}{Lean 4 sources} cover change of variables on balls, integral scaling, summation of geometric errors and propagation of cubic error. The \href{https://github.com/AlexYc06/AI4Math-2026/tree/main/final/experiment}{Python scripts and data} include the quadrature test in Table~\ref{tab:test} and a grid check. Commands are provided in the \href{https://github.com/AlexYc06/AI4Math-2026/tree/main/final}{project guide}.
+
+\Needspace{13\baselineskip}
+\begin{thebibliography}{9}\small
+\bibitem{ab} L. Alpöge and T. Buckmaster.
+\href{https://github.com/tristanbuckmaster/navier-stokes}{Finite-time blow-up for the Navier--Stokes equations}. Preprint, 20 November 2026.
+\bibitem{abc} L. Alpöge, T. Buckmaster and M. P. Coiculescu.
+\href{https://github.com/mcoiculescu/EulerBlowupPublic}{Finite-time singularity formation for the three-dimensional Euler equations}. Preprint, 2026.
+\bibitem{bp} T. Barker and C. Prange.
+\href{https://doi.org/10.1007/s00220-021-04122-x}{Quantitative regularity for the Navier--Stokes equations via spatial concentration}. \emph{Comm. Math. Phys.} \textbf{385} (2021), 717--792.
+Theorem numbers follow the \href{https://prange.perso.math.cnrs.fr/papers/quantconc.pdf}{authors' version}.
+\bibitem{ess} L. Escauriaza, G. Seregin and V. Šverák.
+\href{https://doi.org/10.1070/RM2003v058n02ABEH000609}{$L_{3,\infty}$-solutions of Navier--Stokes equations and backward uniqueness}. \emph{Russian Math. Surveys} \textbf{58} (2003), 211--250.
+\bibitem{ls} T. M. Leslie and R. Shvydkoy.
+\href{https://doi.org/10.1007/s00205-018-1250-4}{The energy measure for the Euler and Navier--Stokes equations}. \emph{Arch. Ration. Mech. Anal.} \textbf{230} (2018), 459--492.
+\bibitem{po} E. Poulon.
+\href{https://doi.org/10.24033/bsmf.2760}{About the behavior of regular Navier--Stokes solutions near the blow up}. \emph{Bull. Soc. Math. France} \textbf{146} (2018), 355--390.
+\bibitem{rs} W. Rusin and V. Šverák.
+\href{https://doi.org/10.1016/j.jfa.2010.09.009}{Minimal initial data for potential Navier--Stokes singularities}. \emph{J. Funct. Anal.} \textbf{260} (2011), 879--891.
+\end{thebibliography}
+\end{document}
