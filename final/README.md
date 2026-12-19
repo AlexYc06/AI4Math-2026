@@ -1,33 +1,61 @@
-# 期末报告（final）
+# 期末研究｜一个环带如何给出对数增长系数？
 
-本文件夹存放《人工智能与数学》的**期末报告**。中期成果在 [`../midterm/`](../midterm/)。
+本轮更新于 2026-12-19。中期的 [Euler 与 NS 信任链审计](../midterm/) 继续保留，期末集中研究一个全空间条件问题。假定存在预印本给出的两类解及尺度估计，哪些量可以精确预测？
 
-| 文件 | 内容 |
+| 材料 | 用途 |
 |---|---|
-| `paper/trust_chain_audit.pdf` | 数学论文，15 页。新增 §9「对四个实质问题的部分结果」 |
-| `slides/talk.pdf` | 幻灯片，14 页，以四个实质问题为主线 |
-| `演讲稿.md` | 约 2800 字，12 分钟 |
-| `lean/` | Lean 4 形式化（缩放引理，编译通过） |
+| [演示文稿](slides/talk.pdf) · [Beamer 源码](slides/talk.tex) | 14 页主讲，3 页答辩备用 |
+| [逐页讲稿](演讲稿.md) | 约 12 分钟，有时间分配和追问提示 |
+| [研究报告](paper/trust_chain_audit.pdf) · [TeX 源码](paper/trust_chain_audit.tex) | 13 页。沿用旧文件路径，便于复用链接 |
+| [可复现实验](experiment/) | 无散旋流、12 组积分结果、三维网格观测工具 |
+| [Lean 4 验证](lean/) | 两个缩放引理、几何误差求和与立方误差传递 |
+| [研究日志](../ns_euler_readability/25_期末研究_终值与增长系数.md) | 问题、纠错、文献定位、证据边界与待做项 |
 
-## 期末的主线：四个实质问题
+## 一条主线
 
-1. **极小爆破解（Q4）**。Poulon (2018) 的结论以「存在爆破解」为前提；新定理构造的 $u_0\in C_c^\infty$ 使该前提对所有 $s\in(\tfrac12,\tfrac32)$ 成立，极小爆破解的存在性、模平移紧性、一致速率控制成为无条件结论（推论 9.1）。临界 $s=\tfrac12$ 由 Rusin–Šverák (2011) 处理：同样因为新定理，临界阈值 $\Lambda$ 被取到，极小初值集非空且模平移与伸缩紧（推论 9.2）。
-2. **$L^3$ 发散速率（Q7）**。命题 9.2 把 $\|u(t)\|_{L^3}$ 的下界归约到剖面 $W$ 在半径 $1/\sqrt\tau$ 球上的 $L^3$ 增长；若 $|W|\gtrsim|y|^{-1}$（尾部下界），得 $(\log(1/\tau))^{1/3}$ 的条件速率。
-3. **$L^\infty$ 的 Type I 上界与中间谱（Q5、Q8）**。命题 9.3、9.4 说明：仅由 (1.6) 的 $\dot H^1$ 稳定性，既不能推出 $L^\infty$ 上界，也不能决定中间频率的能谱。
-4. **周期与对称（Q2、Q3）**。引理 9.5：剖面方程只允许恒等缩放，周期不能归一化；Q3 已由论文本身解决（剖面同时是 RDSS）。
+令 $\delta=\sqrt{1-t}$，$s=-2\log\delta$，$\lambda=e^{S/2}$。剖面每隔 $S$ 个相似时间单位重复一次，允许整体旋转。令 $F$ 是剖面解在终时的极限。对所有 $r>0$，同一个完整尺度周期给出相同的正数
 
-## 结构
+$$
+M=\int_{r<|x|<\lambda r}|F(x)|^3\,dx .
+$$
 
-- 论文：§1 引言 / §2 方法 / §3 两个证明的架构 / §4 审计结果 / §5 命题抽样 / §6 Cor 8.3 / §7 压力梯度 / §8 四条初等推论与九个问题（小章节）/ §9 四个实质问题的部分结果（新）
-- 幻灯片：定理输入 → 四条初等推论（从略）→ 四个问题（各一到两页）→ 周期与对称 → 其余问题 → 方法总结 → 结论
+在报告第 2 节列出的全空间假设下，推导得到
+
+$$
+\|u(t)\|_3^3=\frac{M}{S}s+P_3(s)+C_3+O((1-t)^\kappa).
+$$
+
+$P_3$ 是有界周期函数，可能为常数。三次积分每隔一个周期增加约 $M$。对未知周期也给出多环带估计。相应的频率系数用加权带能量定义，通常不能与 $M$ 混用。
+
+| 追问 | 结果与位置 |
+|---|---|
+| Q5 能否排除任意高的尖峰？ | 利用方程两次热平滑，证明峰值跟踪。第 7 节进一步定位唯一终时奇点 |
+| Q6 终时是否有确定的速度场？ | 有强 $L^2$ 左终值及分解，见第 4 节。未证明过奇点延拓唯一 |
+| Q7 如何求出临界增长系数？ | 第 5 节的周期增量与常数项 |
+| Q8 什么意义下有中间谱？ | 第 6 节给移动频带积分及 $\dot H^{1/2}$ 范数平方展开，不涉及单频点逐点值 |
+| 没有幂速率还能知道什么？ | 第 7 节证明两个斜率均保留，附慢变误差模型 |
+| 数据不完整如何观测？ | 第 8 节给出半径、位移、网格与噪声的误差界 |
+| Euler 和 NS 是否留下相同尺度的能量？ | 第 9 节分别得到 $O(r^3)$ 和 $\asymp r$，以及 Euler 局部能量变化的时间上界 |
+
+## 证据边界
+
+- [NS 作者仓库](https://github.com/tristanbuckmaster/navier-stokes) 的说明区分剖面存在性证书与从剖面推出爆破的命题。项目未独立复算上游证书。全空间输入来自[项目中的预印本](../ns_euler_readability/sources/ns_paper.pdf) (1.2)–(1.6) 和温和解构造。环面上的局部误差估计 (1.7) 不直接提供这些结论。
+- [Barker–Prange 作者版](https://prange.perso.math.cnrs.fr/papers/quantconc.pdf) 的定理 A、推论 1.1 已有相关对数阶结果。这里重点核算精确系数、余项和观测误差。未声称文献首创。
+- 偏微分方程的推导为纸笔证明，仍值得独立审阅。脚本不使用证书数据。历史稿保存在 [c0e9bd7](https://github.com/AlexYc06/AI4Math-2026/tree/c0e9bd77bd3ff3a938f19fbc613c16eccb9374a5/final)。
 
 ## 复现
 
-```powershell
-cd paper
-xelatex trust_chain_audit.tex   # 运行 2–3 次
-cd ..\slides
-xelatex talk.tex
-```
+在仓库根目录用 PowerShell 运行以下命令。排版沿用项目的 XeLaTeX、ctex 和 Windows 字体。Lean 环境另见上表。
 
-Lean 的编译方式见 [`lean/README.md`](lean/README.md)。
+```powershell
+Push-Location final/paper
+xelatex -halt-on-error trust_chain_audit.tex
+xelatex -halt-on-error trust_chain_audit.tex
+Pop-Location
+Push-Location final/slides
+xelatex -halt-on-error talk.tex
+xelatex -halt-on-error talk.tex
+Pop-Location
+python final/experiment/shell_test.py --check
+python final/experiment/grid_shell.py --self-test
+```
